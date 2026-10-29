@@ -1,0 +1,51 @@
+package com.example.coursework.controller;
+
+import com.example.coursework.dto.RegistrationDto;
+import com.example.coursework.service.UserService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
+
+import java.util.Objects;
+
+/**
+ * Вход в систему и самостоятельная регистрация клиентов.
+ */
+@Controller
+@RequiredArgsConstructor
+public class AuthController {
+
+    private final UserService userService;
+
+    @GetMapping("/login")
+    public String loginPage() {
+        return "login";
+    }
+
+    @GetMapping("/register")
+    public String registerPage(Model model) {
+        model.addAttribute("registrationDto", new RegistrationDto());
+        return "register";
+    }
+
+    @PostMapping("/register")
+    public String register(@Valid @ModelAttribute("registrationDto") RegistrationDto dto,
+                           BindingResult result) {
+        if (!Objects.equals(dto.getPassword(), dto.getConfirmPassword())) {
+            result.rejectValue("confirmPassword", "Diff.passwords", "Пароли не совпадают");
+        }
+        if (userService.existsByUsername(dto.getUsername())) {
+            result.rejectValue("username", "Dup.username", "Это имя пользователя уже занято");
+        }
+        if (result.hasErrors()) {
+            return "register";
+        }
+        userService.register(dto);
+        return "redirect:/login?registered=true";
+    }
+}
