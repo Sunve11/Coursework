@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head th:replace="~{fragments/header :: head('Аренды — управление')}"></head>
+<body>
+<nav th:replace="~{fragments/header :: navbar}"></nav>
+
+<main class="container py-4">
+    <h1 class="h3 mb-4">Управление арендами</h1>
+
+    <h2 class="h5 mb-3">Заявки, ожидающие подтверждения</h2>
+    <div class="card mb-4">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>№</th>
+                    <th>Клиент</th>
+                    <th>Автомобиль</th>
+                    <th>Период</th>
+                    <th class="text-end">Сумма, ₽</th>
+                    <th class="text-end">Действия</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="rental : ${pendingRentals}">
+                    <td th:text="${rental.id}">1</td>
+                    <td th:text="${rental.client.username}">client</td>
+                    <td th:text="${rental.car.brand} + ' ' + ${rental.car.model}
+                        + ' (' + ${rental.car.licensePlate} + ')'">Toyota Camry</td>
+                    <td>
+                        <span th:text="${#temporals.format(rental.startDate, 'dd.MM.yyyy')}">01.01.2026</span>
+                        —
+                        <span th:text="${#temporals.format(rental.endDate, 'dd.MM.yyyy')}">05.01.2026</span>
+                    </td>
+                    <td class="text-end" th:text="${#numbers.formatDecimal(rental.totalPrice, 1, 0)}">25000</td>
+                    <td class="text-end">
+                        <form class="d-inline" th:action="@{'/manager/rentals/' + ${rental.id} + '/confirm'}"
+                              method="post">
+                            <button class="btn btn-sm btn-success me-1">Подтвердить</button>
+                        </form>
+                        <form class="d-inline" th:action="@{'/manager/rentals/' + ${rental.id} + '/cancel'}"
+                              method="post" onsubmit="return confirm('Отклонить заявку?')">
+                            <button class="btn btn-sm btn-outline-danger">Отклонить</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(pendingRentals)}">
+                    <td colspan="6" class="text-center text-muted py-4">Новых заявок нет</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <h2 class="h5 mb-3">Все аренды</h2>
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>№</th>
+                    <th>Клиент</th>
+                    <th>Автомобиль</th>
+                    <th>Период</th>
+                    <th class="text-end">Сумма, ₽</th>
+                    <th>Статус</th>
+                    <th class="text-end">Действия</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="rental : ${rentals}">
+                    <td th:text="${rental.id}">1</td>
+                    <td th:text="${rental.client.username}">client</td>
+                    <td th:text="${rental.car.brand} + ' ' + ${rental.car.model}
+                        + ' (' + ${rental.car.licensePlate} + ')'">Toyota Camry</td>
+                    <td>
+                        <span th:text="${#temporals.format(rental.startDate, 'dd.MM.yyyy')}">01.01.2026</span>
+                        —
+                        <span th:text="${#temporals.format(rental.endDate, 'dd.MM.yyyy')}">05.01.2026</span>
+                    </td>
+                    <td class="text-end" th:text="${#numbers.formatDecimal(rental.totalPrice, 1, 0)}">25000</td>
+                    <td>
+                        <span class="badge" th:classappend="'text-bg-' + ${rental.status.cssClass}"
+                              th:text="${rental.status.label}">Активна</span>
+                    </td>
+                    <td class="text-end">
+                        <form th:if="${rental.status.name() == 'ACTIVE'}" class="d-inline"
+                              th:action="@{'/manager/rentals/' + ${rental.id} + '/complete'}" method="post"
+                              onsubmit="return confirm('Завершить аренду?')">
+                            <button class="btn btn-sm btn-outline-success">Завершить</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(rentals)}">
+                    <td colspan="7" class="text-center text-muted py-4">Аренд пока нет</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/header :: footer}"></footer>
+<script th:replace="~{fragments/header :: scripts}"></script>
+</body>
+</html>

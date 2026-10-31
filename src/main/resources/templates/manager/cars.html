@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head th:replace="~{fragments/header :: head('Автопарк — управление')}"></head>
+<body>
+<nav th:replace="~{fragments/header :: navbar}"></nav>
+
+<main class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h1 class="h3 mb-0">Управление автопарком</h1>
+        <a class="btn btn-primary" th:href="@{/manager/cars/new}">+ Добавить автомобиль</a>
+    </div>
+
+    <div th:if="${param.saved}" class="alert alert-success">Изменения сохранены</div>
+    <div th:if="${param.deleted}" class="alert alert-success">Автомобиль удалён</div>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>ID</th>
+                    <th>Марка и модель</th>
+                    <th>Госномер</th>
+                    <th class="text-end">Цена, ₽/сутки</th>
+                    <th>Статус</th>
+                    <th class="text-end">Действия</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="car : ${cars}">
+                    <td th:text="${car.id}">1</td>
+                    <td class="fw-semibold" th:text="${car.brand} + ' ' + ${car.model}">Toyota Camry</td>
+                    <td th:text="${car.licensePlate}">А123ВС77</td>
+                    <td class="text-end" th:text="${#numbers.formatDecimal(car.pricePerDay, 1, 0)}">5000</td>
+                    <td>
+                        <span class="badge" th:classappend="'text-bg-' + ${car.status.cssClass}"
+                              th:text="${car.status.label}">Свободна</span>
+                    </td>
+                    <td class="text-end">
+                        <a class="btn btn-sm btn-outline-secondary me-1"
+                           th:href="@{'/manager/cars/' + ${car.id} + '/edit'}">Изменить</a>
+                        <form class="d-inline" th:action="@{'/manager/cars/' + ${car.id} + '/delete'}" method="post"
+                              onsubmit="return confirm('Удалить автомобиль?')">
+                            <button class="btn btn-sm btn-outline-danger">Удалить</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(cars)}">
+                    <td colspan="6" class="text-center text-muted py-4">Автопарк пуст</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/header :: footer}"></footer>
+<script th:replace="~{fragments/header :: scripts}"></script>
+</body>
+</html>

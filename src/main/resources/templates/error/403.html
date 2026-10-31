@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head th:replace="~{fragments/header :: head('Доступ запрещён')}"></head>
+<body>
+<nav th:replace="~{fragments/header :: navbar}"></nav>
+
+<main class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 text-center">
+            <h1 class="display-1 fw-bold text-danger">403</h1>
+            <p class="lead">Доступ запрещён: у вашей роли нет прав на эту страницу.</p>
+            <a th:href="@{/}" class="btn btn-primary">На главную</a>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/header :: footer}"></footer>
+<script th:replace="~{fragments/header :: scripts}"></script>
+</body>
+</html>

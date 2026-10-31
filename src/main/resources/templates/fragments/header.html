@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/springsecurity6" lang="ru">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' — CarRent'">CarRent</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+</head>
+<body>
+
+<!-- Верхнее меню. Пункты зависят от роли пользователя (sec:authorize). -->
+<nav th:fragment="navbar" class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand fw-bold" th:href="@{/}">🚗 CarRent</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"
+                aria-controls="mainNavbar" aria-expanded="false" aria-label="Меню">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNavbar">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item"><a class="nav-link" th:href="@{/}">Главная</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/cars}">Автопарк</a></li>
+                <li class="nav-item" sec:authorize="hasAnyRole('CLIENT','ADMIN')">
+                    <a class="nav-link" th:href="@{/my-rentals}">Мои аренды</a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAnyRole('MANAGER','ADMIN')">
+                    <a class="nav-link" th:href="@{/manager/cars}">Автопарк (управление)</a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAnyRole('MANAGER','ADMIN')">
+                    <a class="nav-link" th:href="@{/manager/rentals}">Аренды</a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAnyRole('MANAGER','ADMIN')">
+                    <a class="nav-link" th:href="@{/manager/repairs}">Ремонт</a>
+                </li>
+                <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                    <a class="nav-link" th:href="@{/admin/users}">Пользователи</a>
+                </li>
+            </ul>
+            <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+                <li class="nav-item" sec:authorize="isAnonymous()">
+                    <a class="nav-link" th:href="@{/login}">Вход</a>
+                </li>
+                <li class="nav-item" sec:authorize="isAnonymous()">
+                    <a class="btn btn-outline-light btn-sm ms-lg-2 mt-1 mt-lg-0" th:href="@{/register}">Регистрация</a>
+                </li>
+                <li class="nav-item dropdown" sec:authorize="isAuthenticated()">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+                       aria-expanded="false" sec:authentication="name">пользователь</a>
+                    <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
+                        <li>
+                            <form th:action="@{/logout}" method="post">
+                                <button type="submit" class="dropdown-item">Выйти</button>
+                            </form>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<footer th:fragment="footer" class="bg-dark text-white-50 py-3 mt-auto">
+    <div class="container text-center">
+        <small>© 2026 CarRent — информационная система сервиса аренды автомобилей (курсовой проект)</small>
+    </div>
+</footer>
+
+<script th:fragment="scripts" src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

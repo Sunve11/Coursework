@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head th:replace="~{fragments/header :: head('Вход')}"></head>
+<body>
+<nav th:replace="~{fragments/header :: navbar}"></nav>
+
+<main class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5 col-lg-4">
+            <div class="card">
+                <div class="card-body p-4">
+                    <h1 class="h4 mb-4 text-center">Вход в систему</h1>
+
+                    <div th:if="${param.error}" class="alert alert-danger">Неверное имя пользователя или пароль</div>
+                    <div th:if="${param.logout}" class="alert alert-info">Вы вышли из системы</div>
+                    <div th:if="${param.registered}" class="alert alert-success">
+                        Регистрация завершена — войдите под своей учётной записью
+                    </div>
+
+                    <form th:action="@{/login}" method="post">
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Имя пользователя</label>
+                            <input type="text" id="username" name="username" class="form-control"
+                                   required autofocus autocomplete="username">
+                        </div>
+                        <div class="mb-4">
+                            <label for="password" class="form-label">Пароль</label>
+                            <input type="password" id="password" name="password" class="form-control"
+                                   required autocomplete="current-password">
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Войти</button>
+                    </form>
+
+                    <p class="text-center mt-3 mb-0">
+                        <small>Нет аккаунта? <a th:href="@{/register}">Зарегистрируйтесь</a></small>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/header :: footer}"></footer>
+<script th:replace="~{fragments/header :: scripts}"></script>
+</body>
+</html>
