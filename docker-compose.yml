@@ -1,0 +1,42 @@
+# Информационная система сервиса аренды автомобилей: PostgreSQL + Spring Boot
+# Запуск всего стека одной командой:  docker compose up -d --build
+services:
+
+  # ---------- База данных PostgreSQL ----------
+  db:
+    image: postgres:18-alpine
+    container_name: carrental-db
+    environment:
+      POSTGRES_DB: carrental          # база создаётся автоматически при старте
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 277353
+    volumes:
+      # Данные переживают пересоздание контейнера
+      # (для PostgreSQL 18+ том монтируется на /var/lib/postgresql)
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      # Приложение стартует только когда БД реально принимает подключения
+      test: ["CMD-SHELL", "pg_isready -U postgres -d carrental"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  # ---------- Приложение Spring Boot ----------
+  app:
+    build: .                          # образ собирается из Dockerfile
+    container_name: carrental-app
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # Имя хоста "db" — это имя сервиса внутри сети Docker Compose
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/carrental
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 277353
+    ports:
+      - "8080:8080"                   # http://localhost:8080
+    restart: unless-stopped
+
+volumes:
+  pgdata:
