@@ -6,6 +6,7 @@ import com.example.coursework.model.Car;
 import com.example.coursework.model.CarStatus;
 import com.example.coursework.service.CarService;
 import com.example.coursework.service.RentalService;
+import com.example.coursework.util.Messages;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
@@ -27,12 +28,13 @@ public class RentalController {
 
     private final RentalService rentalService;
     private final CarService carService;
+    private final Messages messages;
 
     @GetMapping("/rentals/new")
     public String rentalForm(@RequestParam Long carId, Model model) {
         Car car = carService.findById(carId);
         if (car.getStatus() != CarStatus.AVAILABLE) {
-            throw new BusinessRuleException("Автомобиль недоступен для аренды");
+            throw new BusinessRuleException(messages.get("biz.car.busy"));
         }
         RentalDto rentalDto = new RentalDto();
         rentalDto.setCarId(carId);

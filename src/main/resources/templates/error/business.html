@@ -7,9 +7,9 @@
 <main class="container py-5">
     <div class="row justify-content-center">
         <div class="col-md-7 text-center">
-            <h1 class="display-5 fw-bold text-warning-emphasis">⚠ Действие невозможно</h1>
+            <h1 class="display-5 fw-bold text-warning-emphasis" th:text="#{error.business.title}">⚠ Действие невозможно</h1>
             <p class="lead" th:text="${message}">Нарушено бизнес-правило</p>
-            <a th:href="@{/}" class="btn btn-primary">На главную</a>
+            <a th:href="@{/}" class="btn btn-primary" th:text="#{action.home}">На главную</a>
         </div>
     </div>
 </main>

@@ -7,6 +7,7 @@ import com.example.coursework.model.Role;
 import com.example.coursework.model.User;
 import com.example.coursework.repository.RentalRepository;
 import com.example.coursework.repository.UserRepository;
+import com.example.coursework.util.Messages;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -30,6 +31,7 @@ public class UserService implements UserDetailsService {
     private final UserRepository userRepository;
     private final RentalRepository rentalRepository;
     private final PasswordEncoder passwordEncoder;
+    private final Messages messages;
 
     /**
      * Spring Security вызывает этот метод при аутентификации на форме входа.
@@ -37,7 +39,7 @@ public class UserService implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new UsernameNotFoundException("Пользователь не найден: " + username));
+                .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
         return org.springframework.security.core.userdetails.User.builder()
                 .username(user.getUsername())
                 .password(user.getPassword())
@@ -48,7 +50,7 @@ public class UserService implements UserDetailsService {
     @Transactional
     public User register(RegistrationDto dto) {
         if (!dto.getPassword().equals(dto.getConfirmPassword())) {
-            throw new BusinessRuleException("Пароли не совпадают");
+            throw new BusinessRuleException(messages.get("biz.passwords.different"));
         }
         return createUser(dto.getUsername(), dto.getPassword(), Role.CLIENT);
     }
@@ -56,14 +58,14 @@ public class UserService implements UserDetailsService {
     @Transactional
     public User createUser(String username, String rawPassword, Role role) {
         if (userRepository.existsByUsername(username)) {
-            throw new BusinessRuleException("Имя пользователя уже занято");
+            throw new BusinessRuleException(messages.get("biz.username.taken"));
         }
         User user = userRepository.save(User.builder()
                 .username(username)
                 .password(passwordEncoder.encode(rawPassword))
                 .role(role)
                 .build());
-        log.info("Создан пользователь '{}' с ролью {}", username, role);
+        log.info("Created user '{}' with role {}", username, role);
         return user;
     }
 
@@ -73,7 +75,7 @@ public class UserService implements UserDetailsService {
 
     public User getByUsername(String username) {
         return userRepository.findByUsername(username)
-                .orElseThrow(() -> new NotFoundException("Пользователь не найден"));
+                .orElseThrow(() -> new NotFoundException(messages.get("error.user.notFound")));
     }
 
     public boolean existsByUsername(String username) {
@@ -84,27 +86,27 @@ public class UserService implements UserDetailsService {
     public void changeRole(Long userId, Role newRole, String currentUsername) {
         User user = getUser(userId);
         if (user.getUsername().equals(currentUsername)) {
-            throw new BusinessRuleException("Нельзя изменять роль собственной учётной записи");
+            throw new BusinessRuleException(messages.get("biz.self.role"));
         }
         user.setRole(newRole);
-        log.info("Роль пользователя '{}' изменена на {}", user.getUsername(), newRole);
+        log.info("Role of user '{}' changed to {}", user.getUsername(), newRole);
     }
 
     @Transactional
     public void delete(Long userId, String currentUsername) {
         User user = getUser(userId);
         if (user.getUsername().equals(currentUsername)) {
-            throw new BusinessRuleException("Нельзя удалить собственную учётную запись");
+            throw new BusinessRuleException(messages.get("biz.self.delete"));
         }
         if (rentalRepository.existsByClientId(userId)) {
-            throw new BusinessRuleException("Нельзя удалить пользователя, за которым закреплены аренды");
+            throw new BusinessRuleException(messages.get("biz.user.hasRentals"));
         }
         userRepository.delete(user);
-        log.info("Пользователь '{}' удалён", user.getUsername());
+        log.info("User '{}' deleted", user.getUsername());
     }
 
     private User getUser(Long id) {
         return userRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Пользователь не найден"));
+                .orElseThrow(() -> new NotFoundException(messages.get("error.user.notFound")));
     }
 }

@@ -6,25 +6,23 @@
 
 <main class="container py-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h1 class="h3 mb-0">Мои аренды</h1>
-        <a class="btn btn-primary" th:href="@{/cars}">Новый заказ</a>
+        <h1 class="h3 mb-0" th:text="#{myrentals.title}">Мои аренды</h1>
+        <a class="btn btn-primary" th:href="@{/cars}" th:text="#{myrentals.new}">Новый заказ</a>
     </div>
 
-    <div th:if="${param.created}" class="alert alert-success">
-        Заявка оформлена и ожидает подтверждения менеджера
-    </div>
-    <div th:if="${param.cancelled}" class="alert alert-info">Заявка отменена</div>
+    <div th:if="${param.created}" class="alert alert-success" th:text="#{rental.created}">Заявка оформлена</div>
+    <div th:if="${param.cancelled}" class="alert alert-info" th:text="#{rental.cancelled}">Заявка отменена</div>
 
     <div class="card">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
                 <thead class="table-light">
                 <tr>
-                    <th>№</th>
-                    <th>Автомобиль</th>
-                    <th>Период</th>
-                    <th class="text-end">Стоимость, ₽</th>
-                    <th>Статус</th>
+                    <th th:text="#{table.id}">№</th>
+                    <th th:text="#{table.car}">Автомобиль</th>
+                    <th th:text="#{table.period}">Период</th>
+                    <th class="text-end" th:text="#{table.total}">Сумма</th>
+                    <th th:text="#{table.status}">Статус</th>
                     <th></th>
                 </tr>
                 </thead>
@@ -38,21 +36,22 @@
                         —
                         <span th:text="${#temporals.format(rental.endDate, 'dd.MM.yyyy')}">05.01.2026</span>
                     </td>
-                    <td class="text-end" th:text="${#numbers.formatDecimal(rental.totalPrice, 1, 0)}">25000</td>
+                    <td class="text-end"
+                        th:text="'$' + ${#numbers.formatDecimal(rental.totalPrice, 1, 0)}">$275</td>
                     <td>
                         <span class="badge" th:classappend="'text-bg-' + ${rental.status.cssClass}"
-                              th:text="${rental.status.label}">Ожидает подтверждения</span>
+                              th:text="#{${'rental.status.' + rental.status.name()}}">Ожидает подтверждения</span>
                     </td>
                     <td class="text-end">
                         <form th:if="${rental.status.name() == 'PENDING'}"
                               th:action="@{'/rentals/' + ${rental.id} + '/cancel'}" method="post"
-                              onsubmit="return confirm('Отменить заявку?')">
-                            <button class="btn btn-sm btn-outline-danger">Отменить</button>
+                              onsubmit="return confirm(#{confirm.cancelRequest})">
+                            <button class="btn btn-sm btn-outline-danger" th:text="#{action.cancelRequest}">Отменить</button>
                         </form>
                     </td>
                 </tr>
                 <tr th:if="${#lists.isEmpty(rentals)}">
-                    <td colspan="6" class="text-center text-muted py-4">У вас пока нет аренд</td>
+                    <td colspan="6" class="text-center text-muted py-4" th:text="#{empty.rentals}">У вас пока нет аренд</td>
                 </tr>
                 </tbody>
             </table>

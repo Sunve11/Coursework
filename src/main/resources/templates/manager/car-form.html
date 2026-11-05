@@ -8,7 +8,7 @@
     <div class="row justify-content-center">
         <div class="col-lg-6">
             <h1 class="h3 mb-4"
-                th:text="${carDto.id == null} ? 'Новый автомобиль' : 'Изменение данных автомобиля'">
+                th:text="${carDto.id == null} ? #{car.form.new} : #{car.form.edit}">
                 Автомобиль
             </h1>
 
@@ -17,38 +17,47 @@
                     <form th:action="${carDto.id == null} ? @{/manager/cars} : @{/manager/cars/{id}(id=${carDto.id})}"
                           th:object="${carDto}" method="post" novalidate>
                         <div class="mb-3">
-                            <label for="brand" class="form-label">Марка *</label>
+                            <label for="brand" class="form-label" th:text="#{car.form.brand}">Марка *</label>
                             <input type="text" th:field="*{brand}" id="brand" class="form-control" placeholder="Toyota"
                                    th:classappend="${#fields.hasErrors('brand')} ? 'is-invalid'">
                             <div class="invalid-feedback" th:if="${#fields.hasErrors('brand')}"
                                  th:errors="*{brand}">Ошибка</div>
                         </div>
                         <div class="mb-3">
-                            <label for="model" class="form-label">Модель *</label>
+                            <label for="model" class="form-label" th:text="#{car.form.model}">Модель *</label>
                             <input type="text" th:field="*{model}" id="model" class="form-control" placeholder="Camry"
                                    th:classappend="${#fields.hasErrors('model')} ? 'is-invalid'">
                             <div class="invalid-feedback" th:if="${#fields.hasErrors('model')}"
                                  th:errors="*{model}">Ошибка</div>
                         </div>
                         <div class="mb-3">
-                            <label for="licensePlate" class="form-label">Госномер *</label>
+                            <label for="licensePlate" class="form-label" th:text="#{car.form.plate}">Госномер *</label>
                             <input type="text" th:field="*{licensePlate}" id="licensePlate"
                                    class="form-control text-uppercase" placeholder="А123ВС77"
                                    th:classappend="${#fields.hasErrors('licensePlate')} ? 'is-invalid'">
                             <div class="invalid-feedback" th:if="${#fields.hasErrors('licensePlate')}"
                                  th:errors="*{licensePlate}">Ошибка</div>
-                            <div class="form-text">Формат: буква, три цифры, две буквы, код региона. Например: А123ВС77</div>
+                            <div class="form-text" th:text="#{car.form.plateHint}">Формат: А123ВС77</div>
                         </div>
-                        <div class="mb-4">
-                            <label for="pricePerDay" class="form-label">Цена за сутки, ₽ *</label>
+                        <div class="mb-3">
+                            <label for="pricePerDay" class="form-label" th:text="#{car.form.price}">Цена за сутки, $ *</label>
                             <input type="number" th:field="*{pricePerDay}" id="pricePerDay" class="form-control"
                                    step="0.01" min="1"
                                    th:classappend="${#fields.hasErrors('pricePerDay')} ? 'is-invalid'">
                             <div class="invalid-feedback" th:if="${#fields.hasErrors('pricePerDay')}"
                                  th:errors="*{pricePerDay}">Ошибка</div>
                         </div>
-                        <button type="submit" class="btn btn-primary">Сохранить</button>
-                        <a th:href="@{/manager/cars}" class="btn btn-link">Отмена</a>
+                        <div class="mb-4">
+                            <label for="photoUrl" class="form-label" th:text="#{car.form.photo}">Ссылка на фото</label>
+                            <input type="text" th:field="*{photoUrl}" id="photoUrl" class="form-control"
+                                   placeholder="/img/cars/toyota-camry.svg"
+                                   th:classappend="${#fields.hasErrors('photoUrl')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('photoUrl')}"
+                                 th:errors="*{photoUrl}">Ошибка</div>
+                            <div class="form-text" th:text="#{car.form.photoHint}">Например: /img/cars/…</div>
+                        </div>
+                        <button type="submit" class="btn btn-primary" th:text="#{action.save}">Сохранить</button>
+                        <a th:href="@{/manager/cars}" class="btn btn-link" th:text="#{action.cancel}">Отмена</a>
                     </form>
                 </div>
             </div>

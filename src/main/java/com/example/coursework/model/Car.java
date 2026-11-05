@@ -45,6 +45,7 @@ public class Car {
     @Column(name = "license_plate", nullable = false, length = 15)
     private String licensePlate;
 
+    /** Цена аренды за сутки, в долларах США. */
     @Column(name = "price_per_day", nullable = false, precision = 10, scale = 2)
     private BigDecimal pricePerDay;
 
@@ -52,4 +53,8 @@ public class Car {
     @Column(nullable = false, length = 20)
     @Builder.Default
     private CarStatus status = CarStatus.AVAILABLE;
+
+    /** Путь к фотографии автомобиля, например /img/cars/toyota-camry.svg. */
+    @Column(name = "photo_url", length = 255)
+    private String photoUrl;
 }

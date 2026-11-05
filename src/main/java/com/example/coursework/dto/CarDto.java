@@ -19,12 +19,12 @@ public class CarDto {
 
     private Long id;
 
-    @NotBlank(message = "Укажите марку")
-    @Size(max = 50, message = "Марка не должна превышать 50 символов")
+    @NotBlank(message = "{car.brand.notBlank}")
+    @Size(max = 50, message = "{car.brand.size}")
     private String brand;
 
-    @NotBlank(message = "Укажите модель")
-    @Size(max = 50, message = "Модель не должна превышать 50 символов")
+    @NotBlank(message = "{car.model.notBlank}")
+    @Size(max = 50, message = "{car.model.size}")
     private String model;
 
     /**
@@ -32,14 +32,18 @@ public class CarDto {
      * Разрешены буквы кириллического алфавита, используемые на номерах,
      * и их латинские аналоги (для ввода с латинской раскладки).
      */
-    @NotBlank(message = "Укажите государственный номер")
+    @NotBlank(message = "{car.plate.notBlank}")
     @Pattern(regexp = "[АВЕКМНОРСТУХABEKMHOPCTYX]\\d{3}[АВЕКМНОРСТУХABEKMHOPCTYX]{2}\\d{2,3}",
             flags = Pattern.Flag.CASE_INSENSITIVE,
-            message = "Госномер должен иметь формат А123ВС77")
+            message = "{car.plate.pattern}")
     private String licensePlate;
 
-    @NotNull(message = "Укажите цену за сутки")
-    @Positive(message = "Цена должна быть больше нуля")
-    @Digits(integer = 8, fraction = 2, message = "Некорректное значение цены")
+    @NotNull(message = "{car.price.notNull}")
+    @Positive(message = "{car.price.positive}")
+    @Digits(integer = 8, fraction = 2, message = "{car.price.digits}")
     private BigDecimal pricePerDay;
+
+    /** Ссылка на фото, например /img/cars/toyota-camry.svg (необязательно). */
+    @Size(max = 255, message = "{car.photo.size}")
+    private String photoUrl;
 }

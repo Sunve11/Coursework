@@ -8,6 +8,7 @@ import com.example.coursework.model.CarStatus;
 import com.example.coursework.repository.CarRepository;
 import com.example.coursework.repository.RentalRepository;
 import com.example.coursework.repository.RepairRequestRepository;
+import com.example.coursework.util.Messages;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Sort;
@@ -15,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Управление автопарком: CRUD автомобилей, поиск, защита от удаления
@@ -28,6 +30,7 @@ public class CarService {
     private final CarRepository carRepository;
     private final RentalRepository rentalRepository;
     private final RepairRequestRepository repairRequestRepository;
+    private final Messages messages;
 
     public List<Car> findAll() {
         return carRepository.findAll(Sort.by("brand", "model"));
@@ -55,7 +58,7 @@ public class CarService {
 
     public Car findById(Long id) {
         return carRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Автомобиль не найден"));
+                .orElseThrow(() -> new NotFoundException(messages.get("error.car.notFound")));
     }
 
     public boolean existsByLicensePlate(String licensePlate) {
@@ -66,7 +69,7 @@ public class CarService {
     public Car create(CarDto dto) {
         String plate = normalizePlate(dto.getLicensePlate());
         if (carRepository.existsByLicensePlateIgnoreCase(plate)) {
-            throw new BusinessRuleException("Автомобиль с таким госномером уже есть в автопарке");
+            throw new BusinessRuleException(messages.get("biz.plate.duplicate"));
         }
         Car car = carRepository.save(Car.builder()
                 .brand(dto.getBrand().trim())
@@ -74,8 +77,9 @@ public class CarService {
                 .licensePlate(plate)
                 .pricePerDay(dto.getPricePerDay())
                 .status(CarStatus.AVAILABLE)
+                .photoUrl(dto.getPhotoUrl())
                 .build());
-        log.info("Добавлен автомобиль {} {}", car.getBrand(), car.getModel());
+        log.info("Added car {} {}", car.getBrand(), car.getModel());
         return car;
     }
 
@@ -84,12 +88,13 @@ public class CarService {
         Car car = findById(id);
         String plate = normalizePlate(dto.getLicensePlate());
         if (carRepository.existsByLicensePlateIgnoreCaseAndIdNot(plate, id)) {
-            throw new BusinessRuleException("Автомобиль с таким госномером уже есть в автопарке");
+            throw new BusinessRuleException(messages.get("biz.plate.duplicate"));
         }
         car.setBrand(dto.getBrand().trim());
         car.setModel(dto.getModel().trim());
         car.setLicensePlate(plate);
         car.setPricePerDay(dto.getPricePerDay());
+        car.setPhotoUrl(dto.getPhotoUrl());
         return car;
     }
 
@@ -97,13 +102,31 @@ public class CarService {
     public void delete(Long id) {
         Car car = findById(id);
         if (rentalRepository.existsByCarId(id)) {
-            throw new BusinessRuleException("Нельзя удалить автомобиль, с которым связаны аренды");
+            throw new BusinessRuleException(messages.get("biz.car.hasRentals"));
         }
         if (repairRequestRepository.existsByCarId(id)) {
-            throw new BusinessRuleException("Сначала удалите заявки на ремонт этого автомобиля");
+            throw new BusinessRuleException(messages.get("biz.car.hasRepairs"));
         }
         carRepository.delete(car);
-        log.info("Удалён автомобиль {} ({})", car.getBrand() + " " + car.getModel(), car.getLicensePlate());
+        log.info("Deleted car {} ({})", car.getBrand() + " " + car.getModel(), car.getLicensePlate());
+    }
+
+    /**
+     * Наполнение демо-данных: если автомобиль с таким госномером уже есть,
+     * обновляются цена и фото, иначе создаётся новая запись. Метод
+     * идемпотентный — можно вызывать при каждом старте.
+     */
+    @Transactional
+    public void upsertDemoCar(CarDto dto) {
+        String plate = normalizePlate(dto.getLicensePlate());
+        Optional<Car> existing = carRepository.findByLicensePlateIgnoreCase(plate);
+        if (existing.isPresent()) {
+            Car car = existing.get();
+            car.setPricePerDay(dto.getPricePerDay());
+            car.setPhotoUrl(dto.getPhotoUrl());
+            return;
+        }
+        create(dto);
     }
 
     private String normalizePlate(String plate) {

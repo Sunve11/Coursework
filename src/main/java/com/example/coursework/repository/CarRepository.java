@@ -9,6 +9,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface CarRepository extends JpaRepository<Car, Long> {
@@ -20,6 +21,8 @@ public interface CarRepository extends JpaRepository<Car, Long> {
     boolean existsByLicensePlateIgnoreCase(String licensePlate);
 
     boolean existsByLicensePlateIgnoreCaseAndIdNot(String licensePlate, Long id);
+
+    Optional<Car> findByLicensePlateIgnoreCase(String licensePlate);
 
     /**
      * Поиск по марке, модели или госномеру без учёта регистра.

@@ -5,17 +5,16 @@ import lombok.RequiredArgsConstructor;
 
 /**
  * Состояние заявки на ремонт.
+ * Названия статусов берутся из файлов локализации
+ * по ключу repair.status.<ИМЯ_КОНСТАНТЫ>.
  */
 @Getter
 @RequiredArgsConstructor
 public enum RepairStatus {
 
-    NEW("Новая", "secondary"),
-    IN_PROGRESS("В работе", "info"),
-    DONE("Завершена", "success");
-
-    /** Человекочитаемое название статуса. */
-    private final String label;
+    NEW("secondary"),
+    IN_PROGRESS("info"),
+    DONE("success");
 
     /** Имя цвета Bootstrap 5 для бейджа статуса. */
     private final String cssClass;

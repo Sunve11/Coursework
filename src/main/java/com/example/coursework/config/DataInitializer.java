@@ -10,10 +10,14 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 /**
- * Наполняет базу демонстрационными данными при первом запуске:
- * три учётные записи (по одной на каждую роль) и несколько автомобилей.
+ * Наполнение базы демонстрационными данными при запуске:
+ *  - три учётные записи (по одной на каждую роль) создаются один раз;
+ *  - автопарк из 12 автомобилей поддерживается актуальным при каждом
+ *    старте: новые демо-машины добавляются, у существующих обновляются
+ *    цена (USD) и фото.
  */
 @Slf4j
 @Component
@@ -25,29 +29,40 @@ public class DataInitializer implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        if (userService.existsByUsername("admin")) {
-            return;
+        if (!userService.existsByUsername("admin")) {
+            userService.createUser("admin", "admin123", Role.ADMIN);
+            userService.createUser("manager", "manager123", Role.MANAGER);
+            userService.createUser("client", "client123", Role.CLIENT);
+            log.info("Demo accounts created: admin/admin123, manager/manager123, client/client123");
         }
-
-        userService.createUser("admin", "admin123", Role.ADMIN);
-        userService.createUser("manager", "manager123", Role.MANAGER);
-        userService.createUser("client", "client123", Role.CLIENT);
-
-        carService.create(car("Toyota", "Camry", "А123ВС77", "5500"));
-        carService.create(car("Kia", "Rio", "В456ЕК123", "3800"));
-        carService.create(car("Hyundai", "Solaris", "Е777ММ50", "3600"));
-        carService.create(car("Skoda", "Octavia", "К203ТХ99", "4800"));
-        carService.create(car("Lada", "Vesta", "О555ОР77", "3000"));
-
-        log.info("Демо-данные загружены. Учётные записи: admin/admin123, manager/manager123, client/client123");
+        demoCars().forEach(carService::upsertDemoCar);
+        log.info("Demo fleet is up to date ({} cars)", carService.count());
     }
 
-    private static CarDto car(String brand, String model, String plate, String price) {
+    private static List<CarDto> demoCars() {
+        return List.of(
+                car("Toyota", "Camry", "А123ВС77", "55", "/img/cars/toyota-camry.svg"),
+                car("Kia", "Rio", "В456ЕК123", "35", "/img/cars/kia-rio.svg"),
+                car("Hyundai", "Solaris", "Е777ММ50", "33", "/img/cars/hyundai-solaris.svg"),
+                car("Skoda", "Octavia", "К203ТХ99", "48", "/img/cars/skoda-octavia.svg"),
+                car("Lada", "Vesta", "О555ОР77", "28", "/img/cars/lada-vesta.svg"),
+                car("Volkswagen", "Tiguan", "Т678УХ77", "65", "/img/cars/vw-tiguan.svg"),
+                car("Toyota", "RAV4", "Р901ВВ99", "70", "/img/cars/toyota-rav4.svg"),
+                car("Honda", "CR-V", "Х234СС77", "68", "/img/cars/honda-crv.svg"),
+                car("Mazda", "CX-5", "М567КХ77", "60", "/img/cars/mazda-cx5.svg"),
+                car("BMW", "530i", "В891МН77", "110", "/img/cars/bmw-5series.svg"),
+                car("Mercedes-Benz", "E200", "Е345ТМ97", "115", "/img/cars/mercedes-e200.svg"),
+                car("Audi", "A4", "А678ОР99", "95", "/img/cars/audi-a4.svg")
+        );
+    }
+
+    private static CarDto car(String brand, String model, String plate, String price, String photoUrl) {
         CarDto dto = new CarDto();
         dto.setBrand(brand);
         dto.setModel(model);
         dto.setLicensePlate(plate);
         dto.setPricePerDay(new BigDecimal(price));
+        dto.setPhotoUrl(photoUrl);
         return dto;
     }
 }

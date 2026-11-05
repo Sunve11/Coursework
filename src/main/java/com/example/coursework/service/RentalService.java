@@ -10,6 +10,7 @@ import com.example.coursework.model.RentalStatus;
 import com.example.coursework.model.User;
 import com.example.coursework.repository.CarRepository;
 import com.example.coursework.repository.RentalRepository;
+import com.example.coursework.util.Messages;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -32,6 +33,7 @@ public class RentalService {
     private final RentalRepository rentalRepository;
     private final CarRepository carRepository;
     private final UserService userService;
+    private final Messages messages;
 
     public List<Rental> findAll() {
         return rentalRepository.findAllByOrderByStartDateDesc();
@@ -54,13 +56,13 @@ public class RentalService {
     public Rental create(RentalDto dto, String clientUsername) {
         User client = userService.getByUsername(clientUsername);
         Car car = carRepository.findById(dto.getCarId())
-                .orElseThrow(() -> new NotFoundException("Автомобиль не найден"));
+                .orElseThrow(() -> new NotFoundException(messages.get("error.car.notFound")));
 
         if (car.getStatus() != CarStatus.AVAILABLE) {
-            throw new BusinessRuleException("Автомобиль сейчас недоступен для аренды");
+            throw new BusinessRuleException(messages.get("biz.car.busy"));
         }
         if (dto.getEndDate().isBefore(dto.getStartDate())) {
-            throw new BusinessRuleException("Дата окончания не может быть раньше даты начала");
+            throw new BusinessRuleException(messages.get("biz.dates.wrong"));
         }
 
         long days = Math.max(1, ChronoUnit.DAYS.between(dto.getStartDate(), dto.getEndDate()));
@@ -74,7 +76,7 @@ public class RentalService {
                 .totalPrice(totalPrice)
                 .status(RentalStatus.PENDING)
                 .build());
-        log.info("Клиент '{}' оформил аренду #{} на {} ({} сут., {} руб.)",
+        log.info("Client '{}' created rental #{} for {} ({} day(s), total {})",
                 clientUsername, rental.getId(), car.getLicensePlate(), days, totalPrice);
         return rental;
     }
@@ -84,15 +86,15 @@ public class RentalService {
     public void confirm(Long rentalId) {
         Rental rental = getRental(rentalId);
         if (rental.getStatus() != RentalStatus.PENDING) {
-            throw new BusinessRuleException("Подтвердить можно только заявку, ожидающую подтверждения");
+            throw new BusinessRuleException(messages.get("biz.rental.notPending"));
         }
         Car car = rental.getCar();
         if (car.getStatus() != CarStatus.AVAILABLE) {
-            throw new BusinessRuleException("Автомобиль уже занят или находится в ремонте");
+            throw new BusinessRuleException(messages.get("biz.car.unavailable"));
         }
         car.setStatus(CarStatus.RENTED);
         rental.setStatus(RentalStatus.ACTIVE);
-        log.info("Аренда #{} подтверждена, автомобиль {} передан клиенту", rentalId, car.getLicensePlate());
+        log.info("Rental #{} confirmed, car {} handed over to client", rentalId, car.getLicensePlate());
     }
 
     /** Менеджер завершает активную аренду: машина возвращается в автопарк. */
@@ -100,11 +102,11 @@ public class RentalService {
     public void complete(Long rentalId) {
         Rental rental = getRental(rentalId);
         if (rental.getStatus() != RentalStatus.ACTIVE) {
-            throw new BusinessRuleException("Завершить можно только активную аренду");
+            throw new BusinessRuleException(messages.get("biz.rental.notActive"));
         }
         rental.setStatus(RentalStatus.COMPLETED);
         rental.getCar().setStatus(CarStatus.AVAILABLE);
-        log.info("Аренда #{} завершена", rentalId);
+        log.info("Rental #{} completed", rentalId);
     }
 
     /** Отмена менеджером: допустима и для заявки, и для активной аренды. */
@@ -112,7 +114,7 @@ public class RentalService {
     public void cancelByManager(Long rentalId) {
         Rental rental = getRental(rentalId);
         cancelInternal(rental);
-        log.info("Аренда #{} отменена менеджером", rentalId);
+        log.info("Rental #{} cancelled by manager", rentalId);
     }
 
     /** Клиент может отозвать только свою заявку до подтверждения. */
@@ -120,18 +122,18 @@ public class RentalService {
     public void cancelByClient(Long rentalId, String clientUsername) {
         Rental rental = getRental(rentalId);
         if (!rental.getClient().getUsername().equals(clientUsername)) {
-            throw new BusinessRuleException("Это не ваша заявка");
+            throw new BusinessRuleException(messages.get("biz.not.yours"));
         }
         if (rental.getStatus() != RentalStatus.PENDING) {
-            throw new BusinessRuleException("Клиент может отменить только заявку, ожидающую подтверждения");
+            throw new BusinessRuleException(messages.get("biz.client.onlyPending"));
         }
         cancelInternal(rental);
-        log.info("Клиент '{}' отменил заявку #{}", clientUsername, rentalId);
+        log.info("Client '{}' cancelled request #{}", clientUsername, rentalId);
     }
 
     private void cancelInternal(Rental rental) {
         if (rental.getStatus() == RentalStatus.COMPLETED || rental.getStatus() == RentalStatus.CANCELLED) {
-            throw new BusinessRuleException("Аренда уже закрыта");
+            throw new BusinessRuleException(messages.get("biz.rental.closed"));
         }
         if (rental.getStatus() == RentalStatus.ACTIVE) {
             rental.getCar().setStatus(CarStatus.AVAILABLE);
@@ -141,6 +143,6 @@ public class RentalService {
 
     private Rental getRental(Long id) {
         return rentalRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Аренда не найдена"));
+                .orElseThrow(() -> new NotFoundException(messages.get("error.rental.notFound")));
     }
 }

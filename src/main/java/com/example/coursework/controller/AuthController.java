@@ -2,6 +2,7 @@ package com.example.coursework.controller;
 
 import com.example.coursework.dto.RegistrationDto;
 import com.example.coursework.service.UserService;
+import com.example.coursework.util.Messages;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
@@ -21,6 +22,7 @@ import java.util.Objects;
 public class AuthController {
 
     private final UserService userService;
+    private final Messages messages;
 
     @GetMapping("/login")
     public String loginPage() {
@@ -37,10 +39,10 @@ public class AuthController {
     public String register(@Valid @ModelAttribute("registrationDto") RegistrationDto dto,
                            BindingResult result) {
         if (!Objects.equals(dto.getPassword(), dto.getConfirmPassword())) {
-            result.rejectValue("confirmPassword", "Diff.passwords", "Пароли не совпадают");
+            result.rejectValue("confirmPassword", "Diff.passwords", messages.get("biz.passwords.different"));
         }
         if (userService.existsByUsername(dto.getUsername())) {
-            result.rejectValue("username", "Dup.username", "Это имя пользователя уже занято");
+            result.rejectValue("username", "Dup.username", messages.get("biz.username.taken"));
         }
         if (result.hasErrors()) {
             return "register";

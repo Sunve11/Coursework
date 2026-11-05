@@ -11,10 +11,10 @@ import lombok.Data;
 @Data
 public class RepairRequestDto {
 
-    @NotNull(message = "Выберите автомобиль")
+    @NotNull(message = "{repair.car.notNull}")
     private Long carId;
 
-    @NotBlank(message = "Опишите неисправность")
-    @Size(max = 1000, message = "Описание не должно превышать 1000 символов")
+    @NotBlank(message = "{repair.desc.notBlank}")
+    @Size(max = 1000, message = "{repair.desc.size}")
     private String description;
 }

@@ -13,16 +13,16 @@ import java.time.LocalDate;
 @Data
 public class RentalDto {
 
-    @NotNull(message = "Не выбран автомобиль")
+    @NotNull(message = "{rental.car.notNull}")
     private Long carId;
 
-    @NotNull(message = "Укажите дату начала аренды")
-    @FutureOrPresent(message = "Дата начала не может быть в прошлом")
+    @NotNull(message = "{rental.start.notNull}")
+    @FutureOrPresent(message = "{rental.start.past}")
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate startDate;
 
-    @NotNull(message = "Укажите дату окончания аренды")
-    @FutureOrPresent(message = "Дата окончания не может быть в прошлом")
+    @NotNull(message = "{rental.end.notNull}")
+    @FutureOrPresent(message = "{rental.end.past}")
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate endDate;
 }

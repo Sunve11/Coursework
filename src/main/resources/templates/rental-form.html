@@ -7,16 +7,22 @@
 <main class="container py-4">
     <div class="row justify-content-center">
         <div class="col-lg-7">
-            <h1 class="h3 mb-4">Оформление аренды</h1>
+            <h1 class="h3 mb-4" th:text="#{rental.form.title}">Оформление аренды</h1>
 
             <div class="card mb-4">
+                <img class="card-img-top car-photo"
+                     th:src="${car.photoUrl} ?: '/img/cars/placeholder.svg'"
+                     th:alt="${car.brand} + ' ' + ${car.model}">
                 <div class="card-body">
                     <h2 class="h5" th:text="${car.brand} + ' ' + ${car.model}">Toyota Camry</h2>
                     <p class="mb-1 text-muted">
-                        Госномер: <b th:text="${car.licensePlate}">А123ВС77</b>
+                        <span th:text="#{table.plate}">Госномер</span>:
+                        <b th:text="${car.licensePlate}">А123ВС77</b>
                     </p>
                     <p class="mb-0">
-                        Стоимость: <b th:text="${#numbers.formatDecimal(car.pricePerDay, 1, 0)}">5000</b> ₽ за сутки
+                        <span th:text="#{rental.info.cost}">Стоимость</span>:
+                        <b th:text="'$' + ${#numbers.formatDecimal(car.pricePerDay, 1, 0)}">$55</b>
+                        <span class="text-muted small" th:text="#{currency.perDay}">$/сутки</span>
                     </p>
                 </div>
             </div>
@@ -32,14 +38,14 @@
 
                         <div class="row">
                             <div class="col-sm-6 mb-3">
-                                <label for="startDate" class="form-label">Дата начала</label>
+                                <label for="startDate" class="form-label" th:text="#{rental.start}">Дата начала</label>
                                 <input type="date" th:field="*{startDate}" id="startDate" class="form-control"
                                        th:classappend="${#fields.hasErrors('startDate')} ? 'is-invalid'">
                                 <div class="invalid-feedback" th:if="${#fields.hasErrors('startDate')}"
                                      th:errors="*{startDate}">Ошибка</div>
                             </div>
                             <div class="col-sm-6 mb-3">
-                                <label for="endDate" class="form-label">Дата окончания</label>
+                                <label for="endDate" class="form-label" th:text="#{rental.end}">Дата окончания</label>
                                 <input type="date" th:field="*{endDate}" id="endDate" class="form-control"
                                        th:classappend="${#fields.hasErrors('endDate')} ? 'is-invalid'">
                                 <div class="invalid-feedback" th:if="${#fields.hasErrors('endDate')}"
@@ -47,10 +53,12 @@
                             </div>
                         </div>
 
-                        <div id="totalHint" class="alert alert-light border mb-3">Выберите даты аренды</div>
+                        <div id="totalHint" class="alert alert-light border mb-3" th:text="#{rental.js.pick}">
+                            Выберите даты аренды
+                        </div>
 
-                        <button type="submit" class="btn btn-primary">Оформить заявку</button>
-                        <a th:href="@{/cars}" class="btn btn-link">Отмена</a>
+                        <button type="submit" class="btn btn-primary" th:text="#{rental.submit}">Оформить заявку</button>
+                        <a th:href="@{/cars}" class="btn btn-link" th:text="#{action.cancel}">Отмена</a>
                     </form>
                 </div>
             </div>
@@ -64,19 +72,28 @@
 <!-- Предварительный расчёт стоимости на клиенте (итоговую сумму считает сервер) -->
 <script th:inline="javascript">
     const pricePerDay = [[${car.pricePerDay}]];
+    const pageLanguage = [[${#locale.language}]];
+    const summaryTemplate = [[#{rental.js.summary}]];
+    const pickHint = [[#{rental.js.pick}]];
     const startDateInput = document.getElementById('startDate');
     const endDateInput = document.getElementById('endDate');
     const totalHint = document.getElementById('totalHint');
 
+    function formatMoney(value) {
+        const numLocale = pageLanguage === 'en' ? 'en-US' : 'ru-RU';
+        return '$' + value.toLocaleString(numLocale);
+    }
+
     function recalcTotal() {
         if (!startDateInput.value || !endDateInput.value) {
-            totalHint.textContent = 'Выберите даты аренды';
+            totalHint.textContent = pickHint;
             return;
         }
         const days = Math.max(1, Math.round(
             (new Date(endDateInput.value) - new Date(startDateInput.value)) / 86400000));
-        const total = (days * pricePerDay).toLocaleString('ru-RU');
-        totalHint.textContent = 'Срок аренды: ' + days + ' сут. — предварительная стоимость: ' + total + ' ₽';
+        totalHint.textContent = summaryTemplate
+            .replace('{0}', days)
+            .replace('{1}', formatMoney(days * pricePerDay));
     }
 
     startDateInput.addEventListener('change', recalcTotal);

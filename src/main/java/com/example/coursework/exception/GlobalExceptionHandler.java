@@ -1,5 +1,6 @@
 package com.example.coursework.exception;
 
+import com.example.coursework.util.Messages;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -14,6 +15,12 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 @ControllerAdvice
 public class GlobalExceptionHandler {
 
+    private final Messages messages;
+
+    public GlobalExceptionHandler(Messages messages) {
+        this.messages = messages;
+    }
+
     @ExceptionHandler(NotFoundException.class)
     public String handleNotFound(NotFoundException e, Model model) {
         model.addAttribute("message", e.getMessage());
@@ -22,15 +29,15 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(BusinessRuleException.class)
     public String handleBusinessRule(BusinessRuleException e, Model model) {
-        log.warn("Нарушено бизнес-правило: {}", e.getMessage());
+        log.warn("Business rule violated: {}", e.getMessage());
         model.addAttribute("message", e.getMessage());
         return "error/business";
     }
 
     @ExceptionHandler(Exception.class)
     public String handleUnexpected(Exception e, Model model) {
-        log.error("Непредвиденная ошибка", e);
-        model.addAttribute("message", "Произошла непредвиденная ошибка. Попробуйте позже или обратитесь к администратору.");
+        log.error("Unexpected error", e);
+        model.addAttribute("message", messages.get("error.unexpected"));
         return "error/500";
     }
 }

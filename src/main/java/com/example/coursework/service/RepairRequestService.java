@@ -9,6 +9,7 @@ import com.example.coursework.model.RepairRequest;
 import com.example.coursework.model.RepairStatus;
 import com.example.coursework.repository.CarRepository;
 import com.example.coursework.repository.RepairRequestRepository;
+import com.example.coursework.util.Messages;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -28,6 +29,7 @@ public class RepairRequestService {
 
     private final RepairRequestRepository repairRequestRepository;
     private final CarRepository carRepository;
+    private final Messages messages;
 
     public List<RepairRequest> findAll() {
         return repairRequestRepository.findAllByOrderByCreatedAtDesc();
@@ -36,9 +38,9 @@ public class RepairRequestService {
     @Transactional
     public RepairRequest create(RepairRequestDto dto) {
         Car car = carRepository.findById(dto.getCarId())
-                .orElseThrow(() -> new NotFoundException("Автомобиль не найден"));
+                .orElseThrow(() -> new NotFoundException(messages.get("error.car.notFound")));
         if (car.getStatus() == CarStatus.RENTED) {
-            throw new BusinessRuleException("Нельзя отправить в ремонт автомобиль, который находится в аренде");
+            throw new BusinessRuleException(messages.get("biz.repair.rented"));
         }
         if (car.getStatus() == CarStatus.AVAILABLE) {
             car.setStatus(CarStatus.IN_REPAIR);
@@ -48,7 +50,7 @@ public class RepairRequestService {
                 .description(dto.getDescription().trim())
                 .status(RepairStatus.NEW)
                 .build());
-        log.info("Создана заявка на ремонт #{} для автомобиля {}", request.getId(), car.getLicensePlate());
+        log.info("Repair request #{} created for car {}", request.getId(), car.getLicensePlate());
         return request;
     }
 
@@ -56,7 +58,7 @@ public class RepairRequestService {
     public void start(Long requestId) {
         RepairRequest request = getRequest(requestId);
         if (request.getStatus() != RepairStatus.NEW) {
-            throw new BusinessRuleException("Приступить к работе можно только по заявке в статусе «Новая»");
+            throw new BusinessRuleException(messages.get("biz.repair.onlyNew"));
         }
         request.setStatus(RepairStatus.IN_PROGRESS);
     }
@@ -65,7 +67,7 @@ public class RepairRequestService {
     public void done(Long requestId) {
         RepairRequest request = getRequest(requestId);
         if (request.getStatus() != RepairStatus.IN_PROGRESS) {
-            throw new BusinessRuleException("Завершить можно только заявку в работе");
+            throw new BusinessRuleException(messages.get("biz.repair.onlyInProgress"));
         }
         request.setStatus(RepairStatus.DONE);
 
@@ -74,12 +76,12 @@ public class RepairRequestService {
                 car.getId(), List.of(RepairStatus.NEW, RepairStatus.IN_PROGRESS));
         if (!hasOtherActiveRequests && car.getStatus() == CarStatus.IN_REPAIR) {
             car.setStatus(CarStatus.AVAILABLE);
-            log.info("Автомобиль {} снова доступен для аренды", car.getLicensePlate());
+            log.info("Car {} is available for rent again", car.getLicensePlate());
         }
     }
 
     private RepairRequest getRequest(Long id) {
         return repairRequestRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Заявка на ремонт не найдена"));
+                .orElseThrow(() -> new NotFoundException(messages.get("error.repair.notFound")));
     }
 }

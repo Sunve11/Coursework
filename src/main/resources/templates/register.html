@@ -9,12 +9,12 @@
         <div class="col-md-6 col-lg-5">
             <div class="card">
                 <div class="card-body p-4">
-                    <h1 class="h4 mb-4 text-center">Регистрация клиента</h1>
+                    <h1 class="h4 mb-4 text-center" th:text="#{register.title}">Регистрация клиента</h1>
 
                     <!-- novalidate отключает браузерную валидацию, чтобы работала серверная (@Valid) -->
                     <form th:action="@{/register}" th:object="${registrationDto}" method="post" novalidate>
                         <div class="mb-3">
-                            <label for="username" class="form-label">Имя пользователя</label>
+                            <label for="username" class="form-label" th:text="#{login.username}">Имя пользователя</label>
                             <input type="text" th:field="*{username}" id="username" class="form-control"
                                    th:classappend="${#fields.hasErrors('username')} ? 'is-invalid'"
                                    placeholder="ivan_petrov" autocomplete="username">
@@ -22,7 +22,7 @@
                                  th:errors="*{username}">Ошибка</div>
                         </div>
                         <div class="mb-3">
-                            <label for="password" class="form-label">Пароль</label>
+                            <label for="password" class="form-label" th:text="#{login.password}">Пароль</label>
                             <input type="password" th:field="*{password}" id="password" class="form-control"
                                    th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'"
                                    autocomplete="new-password">
@@ -30,7 +30,7 @@
                                  th:errors="*{password}">Ошибка</div>
                         </div>
                         <div class="mb-4">
-                            <label for="confirmPassword" class="form-label">Повторите пароль</label>
+                            <label for="confirmPassword" class="form-label" th:text="#{register.confirm}">Повторите пароль</label>
                             <input type="password" th:field="*{confirmPassword}" id="confirmPassword"
                                    class="form-control"
                                    th:classappend="${#fields.hasErrors('confirmPassword')} ? 'is-invalid'"
@@ -38,7 +38,7 @@
                             <div class="invalid-feedback" th:if="${#fields.hasErrors('confirmPassword')}"
                                  th:errors="*{confirmPassword}">Ошибка</div>
                         </div>
-                        <button type="submit" class="btn btn-primary w-100">Зарегистрироваться</button>
+                        <button type="submit" class="btn btn-primary w-100" th:text="#{register.submit}">Зарегистрироваться</button>
                     </form>
                 </div>
             </div>

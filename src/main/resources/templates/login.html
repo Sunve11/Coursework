@@ -9,30 +9,33 @@
         <div class="col-md-5 col-lg-4">
             <div class="card">
                 <div class="card-body p-4">
-                    <h1 class="h4 mb-4 text-center">Вход в систему</h1>
+                    <h1 class="h4 mb-4 text-center" th:text="#{login.title}">Вход в систему</h1>
 
-                    <div th:if="${param.error}" class="alert alert-danger">Неверное имя пользователя или пароль</div>
-                    <div th:if="${param.logout}" class="alert alert-info">Вы вышли из системы</div>
-                    <div th:if="${param.registered}" class="alert alert-success">
-                        Регистрация завершена — войдите под своей учётной записью
+                    <div th:if="${param.error}" class="alert alert-danger" th:text="#{login.error}">Ошибка</div>
+                    <div th:if="${param.logout}" class="alert alert-info" th:text="#{login.logout}">Вы вышли</div>
+                    <div th:if="${param.registered}" class="alert alert-success" th:text="#{login.registered}">
+                        Регистрация завершена
                     </div>
 
                     <form th:action="@{/login}" method="post">
                         <div class="mb-3">
-                            <label for="username" class="form-label">Имя пользователя</label>
+                            <label for="username" class="form-label" th:text="#{login.username}">Имя пользователя</label>
                             <input type="text" id="username" name="username" class="form-control"
                                    required autofocus autocomplete="username">
                         </div>
                         <div class="mb-4">
-                            <label for="password" class="form-label">Пароль</label>
+                            <label for="password" class="form-label" th:text="#{login.password}">Пароль</label>
                             <input type="password" id="password" name="password" class="form-control"
                                    required autocomplete="current-password">
                         </div>
-                        <button type="submit" class="btn btn-primary w-100">Войти</button>
+                        <button type="submit" class="btn btn-primary w-100" th:text="#{login.button}">Войти</button>
                     </form>
 
                     <p class="text-center mt-3 mb-0">
-                        <small>Нет аккаунта? <a th:href="@{/register}">Зарегистрируйтесь</a></small>
+                        <small>
+                            <span th:text="#{login.noAccount}">Нет аккаунта?</span>
+                            <a th:href="@{/register}" th:text="#{login.registerLink}">Зарегистрируйтесь</a>
+                        </small>
                     </p>
                 </div>
             </div>

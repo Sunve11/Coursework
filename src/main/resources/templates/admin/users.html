@@ -5,20 +5,20 @@
 <nav th:replace="~{fragments/header :: navbar}"></nav>
 
 <main class="container py-4">
-    <h1 class="h3 mb-4">Управление пользователями</h1>
+    <h1 class="h3 mb-4" th:text="#{admin.title}">Управление пользователями</h1>
 
-    <div th:if="${param.updated}" class="alert alert-success">Роль пользователя изменена</div>
-    <div th:if="${param.deleted}" class="alert alert-success">Пользователь удалён</div>
+    <div th:if="${param.updated}" class="alert alert-success" th:text="#{admin.roleChanged}">Роль изменена</div>
+    <div th:if="${param.deleted}" class="alert alert-success" th:text="#{admin.deleted}">Пользователь удалён</div>
 
     <div class="card">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
                 <thead class="table-light">
                 <tr>
-                    <th>ID</th>
-                    <th>Имя пользователя</th>
-                    <th>Роль</th>
-                    <th class="text-end">Действия</th>
+                    <th th:text="#{table.id}">ID</th>
+                    <th th:text="#{table.username}">Имя пользователя</th>
+                    <th th:text="#{table.role}">Роль</th>
+                    <th class="text-end" th:text="#{table.actions}">Действия</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -27,24 +27,26 @@
                     <td th:text="${user.id}">1</td>
                     <td class="fw-semibold" th:text="${user.username}">admin</td>
                     <td>
-                        <span class="badge text-bg-dark" th:text="${user.role.label}">Администратор</span>
+                        <span class="badge text-bg-dark" th:text="#{${'role.' + user.role.name()}}">Администратор</span>
                     </td>
                     <td class="text-end">
                         <form class="d-inline-flex gap-2" th:if="${user.username != currentUsername}"
                               th:action="@{'/admin/users/' + ${user.id} + '/role'}" method="post">
                             <select name="role" class="form-select form-select-sm" aria-label="Новая роль">
                                 <option th:each="role : ${T(com.example.coursework.model.Role).values()}"
-                                        th:value="${role.name()}" th:text="${role.label}"
+                                        th:value="${role.name()}"
+                                        th:text="#{${'role.' + role.name()}}"
                                         th:selected="${role == user.role}">Клиент</option>
                             </select>
-                            <button class="btn btn-sm btn-outline-primary">Сменить роль</button>
+                            <button class="btn btn-sm btn-outline-primary" th:text="#{admin.changeRole}">Сменить роль</button>
                         </form>
                         <form class="d-inline" th:if="${user.username != currentUsername}"
                               th:action="@{'/admin/users/' + ${user.id} + '/delete'}" method="post"
-                              onsubmit="return confirm('Удалить пользователя?')">
-                            <button class="btn btn-sm btn-outline-danger ms-1">Удалить</button>
+                              onsubmit="return confirm(#{confirm.deleteUser})">
+                            <button class="btn btn-sm btn-outline-danger ms-1" th:text="#{action.delete}">Удалить</button>
                         </form>
-                        <span th:if="${user.username == currentUsername}" class="text-muted small">это вы</span>
+                        <span th:if="${user.username == currentUsername}" class="text-muted small"
+                              th:text="#{admin.thisIsYou}">это вы</span>
                     </td>
                 </tr>
                 </tbody>

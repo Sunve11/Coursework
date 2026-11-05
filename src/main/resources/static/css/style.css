@@ -21,3 +21,17 @@ main {
     border: none;
     box-shadow: 0 2px 10px rgba(20, 30, 60, 0.07);
 }
+
+/* Фотографии автомобилей */
+.car-photo {
+    width: 100%;
+    height: 170px;
+    object-fit: cover;
+    background: #e9edf3;
+}
+
+.car-thumb {
+    width: 92px;
+    height: auto;
+    display: block;
+}

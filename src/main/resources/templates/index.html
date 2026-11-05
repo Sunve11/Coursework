@@ -7,10 +7,11 @@
 
 <main class="container py-4">
     <section class="hero text-center mb-5">
-        <h1 class="display-5 fw-bold">Аренда автомобилей без хлопот</h1>
-        <p class="lead opacity-75">Выбирайте автомобиль онлайн и оформляйте аренду за пару минут</p>
-        <a class="btn btn-light btn-lg me-2" th:href="@{/cars}">Смотреть автопарк</a>
-        <a class="btn btn-outline-light btn-lg" sec:authorize="isAnonymous()" th:href="@{/register}">Зарегистрироваться</a>
+        <h1 class="display-5 fw-bold" th:text="#{index.hero.title}">Аренда автомобилей без хлопот</h1>
+        <p class="lead opacity-75" th:text="#{index.hero.subtitle}">Выбирайте автомобиль онлайн</p>
+        <a class="btn btn-light btn-lg me-2" th:href="@{/cars}" th:text="#{index.hero.browse}">Смотреть автопарк</a>
+        <a class="btn btn-outline-light btn-lg" sec:authorize="isAnonymous()"
+           th:href="@{/register}" th:text="#{index.hero.register}">Зарегистрироваться</a>
     </section>
 
     <div class="row text-center mb-4 g-3">
@@ -18,7 +19,7 @@
             <div class="card h-100">
                 <div class="card-body">
                     <div class="fs-1 fw-bold text-primary" th:text="${#lists.size(availableCars)}">0</div>
-                    <div class="text-muted">свободных автомобилей</div>
+                    <div class="text-muted" th:text="#{index.stat.available}">свободных автомобилей</div>
                 </div>
             </div>
         </div>
@@ -26,7 +27,7 @@
             <div class="card h-100">
                 <div class="card-body">
                     <div class="fs-1 fw-bold text-primary" th:text="${totalCars}">0</div>
-                    <div class="text-muted">всего в автопарке</div>
+                    <div class="text-muted" th:text="#{index.stat.total}">всего в автопарке</div>
                 </div>
             </div>
         </div>
@@ -34,39 +35,44 @@
             <div class="card h-100">
                 <div class="card-body">
                     <div class="fs-1 fw-bold text-primary">3</div>
-                    <div class="text-muted">роли: клиент, менеджер, администратор</div>
+                    <div class="text-muted" th:text="#{index.stat.roles}">роли</div>
                 </div>
             </div>
         </div>
     </div>
 
-    <h2 class="h4 mb-3">Свободные автомобили</h2>
+    <h2 class="h4 mb-3" th:text="#{index.section}">Свободные автомобили</h2>
     <div class="row g-3">
         <div class="col-md-6 col-lg-4" th:each="car : ${availableCars}">
             <div class="card h-100">
+                <img class="card-img-top car-photo"
+                     th:src="${car.photoUrl} ?: '/img/cars/placeholder.svg'"
+                     th:alt="${car.brand} + ' ' + ${car.model}">
                 <div class="card-body">
                     <h3 class="h5 card-title" th:text="${car.brand} + ' ' + ${car.model}">Toyota Camry</h3>
                     <p class="text-muted mb-1">
-                        Госномер: <span class="fw-semibold" th:text="${car.licensePlate}">А123ВС77</span>
+                        <span th:text="#{table.plate}">Госномер</span>:
+                        <span class="fw-semibold" th:text="${car.licensePlate}">А123ВС77</span>
                     </p>
                     <p class="fs-5 mb-3">
-                        <b th:text="${#numbers.formatDecimal(car.pricePerDay, 1, 0)}">5000</b> ₽/сутки
+                        <b th:text="'$' + ${#numbers.formatDecimal(car.pricePerDay, 1, 0)}">$55</b>
+                        <span class="text-muted small" th:text="#{currency.perDay}">$/сутки</span>
                     </p>
                     <a sec:authorize="hasAnyRole('CLIENT','ADMIN')"
-                       th:href="@{/rentals/new(carId=${car.id})}" class="btn btn-primary">Арендовать</a>
-                    <a sec:authorize="isAnonymous()" th:href="@{/login}" class="btn btn-outline-primary">
-                        Войдите, чтобы арендовать
-                    </a>
+                       th:href="@{/rentals/new(carId=${car.id})}" class="btn btn-primary"
+                       th:text="#{index.rent}">Арендовать</a>
+                    <a sec:authorize="isAnonymous()" th:href="@{/login}" class="btn btn-outline-primary"
+                       th:text="#{index.loginToRent}">Войдите, чтобы арендовать</a>
                 </div>
                 <div class="card-footer bg-transparent">
-                    <span class="badge text-bg-success" th:text="${car.status.label}">Свободна</span>
+                    <span class="badge text-bg-success"
+                          th:text="#{${'car.status.' + car.status.name()}}">Свободна</span>
                 </div>
             </div>
         </div>
     </div>
-    <p class="text-center text-muted mt-3" th:if="${#lists.isEmpty(availableCars)}">
-        Сейчас нет свободных автомобилей — загляните позже.
-    </p>
+    <p class="text-center text-muted mt-3" th:if="${#lists.isEmpty(availableCars)}"
+       th:text="#{index.empty}">Сейчас нет свободных автомобилей</p>
 </main>
 
 <footer th:replace="~{fragments/header :: footer}"></footer>

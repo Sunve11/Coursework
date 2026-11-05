@@ -12,10 +12,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public enum Role {
 
-    CLIENT("Клиент"),
-    MANAGER("Менеджер"),
-    ADMIN("Администратор");
-
-    /** Человекочитаемое название для отображения в интерфейсе. */
-    private final String label;
+    CLIENT,
+    MANAGER,
+    ADMIN
 }

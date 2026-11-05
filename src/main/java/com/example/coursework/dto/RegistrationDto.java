@@ -7,19 +7,20 @@ import lombok.Data;
 
 /**
  * Форма регистрации нового клиента.
+ * Тексты сообщений валидации берутся из файлов локализации по ключам.
  */
 @Data
 public class RegistrationDto {
 
-    @NotBlank(message = "Введите имя пользователя")
-    @Size(min = 3, max = 50, message = "Имя пользователя должно содержать от 3 до 50 символов")
-    @Pattern(regexp = "[a-zA-Z0-9_]+", message = "Допустимы только латинские буквы, цифры и знак подчёркивания")
+    @NotBlank(message = "{reg.username.notBlank}")
+    @Size(min = 3, max = 50, message = "{reg.username.size}")
+    @Pattern(regexp = "[a-zA-Z0-9_]+", message = "{reg.username.pattern}")
     private String username;
 
-    @NotBlank(message = "Введите пароль")
-    @Size(min = 4, max = 72, message = "Пароль должен содержать от 4 до 72 символов")
+    @NotBlank(message = "{reg.password.notBlank}")
+    @Size(min = 4, max = 72, message = "{reg.password.size}")
     private String password;
 
-    @NotBlank(message = "Повторите пароль")
+    @NotBlank(message = "{reg.confirm.notBlank}")
     private String confirmPassword;
 }

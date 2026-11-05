@@ -5,17 +5,16 @@ import lombok.RequiredArgsConstructor;
 
 /**
  * Состояние автомобиля в автопарке.
+ * Человекочитаемые названия статусов берутся из файлов локализации
+ * по ключу car.status.<ИМЯ_КОНСТАНТЫ>.
  */
 @Getter
 @RequiredArgsConstructor
 public enum CarStatus {
 
-    AVAILABLE("Свободна", "success"),
-    RENTED("Арендована", "danger"),
-    IN_REPAIR("В ремонте", "warning");
-
-    /** Человекочитаемое название статуса. */
-    private final String label;
+    AVAILABLE("success"),
+    RENTED("danger"),
+    IN_REPAIR("warning");
 
     /** Имя цвета Bootstrap 5 для бейджа статуса. */
     private final String cssClass;
