@@ -73,4 +73,9 @@ public class Car {
     @Enumerated(EnumType.STRING)
     @Column(name = "transmission", length = 15)
     private Transmission transmission;
+
+    /** Тип топлива: бензин, дизель, гибрид, электро. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "fuel_type", length = 15)
+    private FuelType fuelType;
 }

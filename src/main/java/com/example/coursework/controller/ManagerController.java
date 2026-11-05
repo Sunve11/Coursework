@@ -98,6 +98,7 @@ public class ManagerController {
         dto.setEngineVolume(car.getEngineVolume());
         dto.setDriveType(car.getDriveType());
         dto.setTransmission(car.getTransmission());
+        dto.setFuelType(car.getFuelType());
         return dto;
     }
 

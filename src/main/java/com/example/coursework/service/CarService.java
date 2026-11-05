@@ -81,6 +81,7 @@ public class CarService {
                 .engineVolume(dto.getEngineVolume())
                 .driveType(dto.getDriveType())
                 .transmission(dto.getTransmission())
+                .fuelType(dto.getFuelType())
                 .build());
         log.info("Added car {} {}", car.getBrand(), car.getModel());
         return car;
@@ -101,6 +102,7 @@ public class CarService {
         car.setEngineVolume(dto.getEngineVolume());
         car.setDriveType(dto.getDriveType());
         car.setTransmission(dto.getTransmission());
+        car.setFuelType(dto.getFuelType());
         return car;
     }
 
@@ -133,6 +135,7 @@ public class CarService {
             car.setEngineVolume(dto.getEngineVolume());
             car.setDriveType(dto.getDriveType());
             car.setTransmission(dto.getTransmission());
+            car.setFuelType(dto.getFuelType());
             return;
         }
         create(dto);

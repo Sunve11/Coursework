@@ -1,6 +1,7 @@
 package com.example.coursework.dto;
 
 import com.example.coursework.model.DriveType;
+import com.example.coursework.model.FuelType;
 import com.example.coursework.model.Transmission;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
@@ -63,4 +64,7 @@ public class CarDto {
 
     @NotNull(message = "{car.trans.notNull}")
     private Transmission transmission;
+
+    @NotNull(message = "{car.fuel.notNull}")
+    private FuelType fuelType;
 }

@@ -2,6 +2,7 @@ package com.example.coursework.config;
 
 import com.example.coursework.dto.CarDto;
 import com.example.coursework.model.DriveType;
+import com.example.coursework.model.FuelType;
 import com.example.coursework.model.Role;
 import com.example.coursework.model.Transmission;
 import com.example.coursework.service.CarService;
@@ -49,23 +50,24 @@ public class DataInitializer implements CommandLineRunner {
 
     private static List<CarDto> demoCars() {
         return List.of(
-                car("Toyota", "Camry", "А123ВС77", "55", "/img/cars/toyota-camry.svg", "2.5", DriveType.FRONT, Transmission.AUTOMATIC),
-                car("Kia", "Rio", "В456ЕК123", "35", "/img/cars/kia-rio.svg", "1.6", DriveType.FRONT, Transmission.AUTOMATIC),
-                car("Hyundai", "Solaris", "Е777ММ50", "33", "/img/cars/hyundai-solaris.svg", "1.6", DriveType.FRONT, Transmission.MANUAL),
-                car("Skoda", "Octavia", "К203ТХ99", "48", "/img/cars/skoda-octavia.svg", "1.4", DriveType.FRONT, Transmission.AUTOMATIC),
-                car("Lada", "Vesta", "О555ОР77", "28", "/img/cars/lada-vesta.svg", "1.8", DriveType.FRONT, Transmission.MANUAL),
-                car("Volkswagen", "Tiguan", "Т678УХ77", "65", "/img/cars/vw-tiguan.svg", "2.0", DriveType.ALL, Transmission.AUTOMATIC),
-                car("Toyota", "RAV4", "Р901ВВ99", "70", "/img/cars/toyota-rav4.svg", "2.5", DriveType.ALL, Transmission.CVT),
-                car("Honda", "CR-V", "Х234СС77", "68", "/img/cars/honda-crv.svg", "1.5", DriveType.ALL, Transmission.CVT),
-                car("Mazda", "CX-5", "М567КХ77", "60", "/img/cars/mazda-cx5.svg", "2.5", DriveType.ALL, Transmission.AUTOMATIC),
-                car("BMW", "530i", "В891МН77", "110", "/img/cars/bmw-5series.svg", "2.0", DriveType.REAR, Transmission.AUTOMATIC),
-                car("Mercedes-Benz", "E200", "Е345ТМ97", "115", "/img/cars/mercedes-e200.svg", "2.0", DriveType.REAR, Transmission.AUTOMATIC),
-                car("Audi", "A4", "А678ОР99", "95", "/img/cars/audi-a4.svg", "2.0", DriveType.ALL, Transmission.AUTOMATIC)
+                car("Toyota", "Camry", "А123ВС77", "55", "/img/cars/toyota-camry.svg", "2.5", DriveType.FRONT, Transmission.AUTOMATIC, FuelType.PETROL),
+                car("Kia", "Rio", "В456ЕК123", "35", "/img/cars/kia-rio.svg", "1.6", DriveType.FRONT, Transmission.AUTOMATIC, FuelType.PETROL),
+                car("Hyundai", "Solaris", "Е777ММ50", "33", "/img/cars/hyundai-solaris.svg", "1.6", DriveType.FRONT, Transmission.MANUAL, FuelType.PETROL),
+                car("Skoda", "Octavia", "К203ТХ99", "48", "/img/cars/skoda-octavia.svg", "1.4", DriveType.FRONT, Transmission.AUTOMATIC, FuelType.PETROL),
+                car("Lada", "Vesta", "О555ОР77", "28", "/img/cars/lada-vesta.svg", "1.8", DriveType.FRONT, Transmission.MANUAL, FuelType.PETROL),
+                car("Volkswagen", "Tiguan", "Т678УХ77", "65", "/img/cars/vw-tiguan.svg", "2.0", DriveType.ALL, Transmission.AUTOMATIC, FuelType.DIESEL),
+                car("Toyota", "RAV4", "Р901ВВ99", "70", "/img/cars/toyota-rav4.svg", "2.5", DriveType.ALL, Transmission.CVT, FuelType.HYBRID),
+                car("Honda", "CR-V", "Х234СС77", "68", "/img/cars/honda-crv.svg", "1.5", DriveType.ALL, Transmission.CVT, FuelType.PETROL),
+                car("Mazda", "CX-5", "М567КХ77", "60", "/img/cars/mazda-cx5.svg", "2.5", DriveType.ALL, Transmission.AUTOMATIC, FuelType.PETROL),
+                car("BMW", "530i", "В891МН77", "110", "/img/cars/bmw-5series.svg", "2.0", DriveType.REAR, Transmission.AUTOMATIC, FuelType.PETROL),
+                car("Mercedes-Benz", "E200", "Е345ТМ97", "115", "/img/cars/mercedes-e200.svg", "2.0", DriveType.REAR, Transmission.AUTOMATIC, FuelType.PETROL),
+                car("Audi", "A4", "А678ОР99", "95", "/img/cars/audi-a4.svg", "2.0", DriveType.ALL, Transmission.AUTOMATIC, FuelType.DIESEL)
         );
     }
 
     private static CarDto car(String brand, String model, String plate, String price, String photoUrl,
-                              String engineVolume, DriveType driveType, Transmission transmission) {
+                              String engineVolume, DriveType driveType, Transmission transmission,
+                              FuelType fuelType) {
         CarDto dto = new CarDto();
         dto.setBrand(brand);
         dto.setModel(model);
@@ -75,6 +77,7 @@ public class DataInitializer implements CommandLineRunner {
         dto.setEngineVolume(new BigDecimal(engineVolume));
         dto.setDriveType(driveType);
         dto.setTransmission(transmission);
+        dto.setFuelType(fuelType);
         return dto;
     }
 }

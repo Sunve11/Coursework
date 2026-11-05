@@ -50,6 +50,7 @@
                         <span th:text="${car.engineVolume} + ' ' + #{car.volume.unit}">2.5 л</span>
                         · <span th:text="#{${'car.trans.' + car.transmission.name()}}">Автомат</span>
                         · <span th:text="#{${'car.drive.' + car.driveType.name()}}">Передний</span>
+                        · <span th:text="#{${'car.fuel.' + car.fuelType.name()}}">Бензин</span>
                     </p>
                     <p class="fs-5 mb-3">
                         <b th:text="'$' + ${#numbers.formatDecimal(car.pricePerDay, 1, 0)}">$55</b>
