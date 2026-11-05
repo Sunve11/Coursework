@@ -52,8 +52,8 @@ public class UserService implements UserDetailsService {
                 .username(user.getUsername())
                 .password(user.getPassword())
                 .roles(user.getRole().name())
-                // Записи из старых баз (enabled = NULL) считаем подтверждёнными
-                .disabled(!Boolean.TRUE.equals(user.getEnabled()))
+                // Неактивны только записи с явным false; NULL (старые базы) считаем подтверждёнными
+                .disabled(Boolean.FALSE.equals(user.getEnabled()))
                 .build();
     }
 

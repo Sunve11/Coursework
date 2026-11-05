@@ -7,7 +7,7 @@
 <main class="container py-4">
     <h1 class="h3 mb-4" th:text="#{manager.repairs.title}">Заявки на ремонт</h1>
 
-    <div th:if="${param.created}" class="alert alert-success" th:text="#{manager.repairs.created}">Заявка создана</div>
+    <div th:if="${flash['created']}" class="alert alert-success" th:text="#{manager.repairs.created}">Заявка создана</div>
 
     <div class="card mb-4">
         <div class="card-body">

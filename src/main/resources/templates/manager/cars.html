@@ -10,8 +10,8 @@
         <a class="btn btn-primary" th:href="@{/manager/cars/new}" th:text="#{manager.cars.add}">+ Добавить автомобиль</a>
     </div>
 
-    <div th:if="${param.saved}" class="alert alert-success" th:text="#{manager.saved}">Изменения сохранены</div>
-    <div th:if="${param.deleted}" class="alert alert-success" th:text="#{manager.deleted}">Автомобиль удалён</div>
+    <div th:if="${flash['saved']}" class="alert alert-success" th:text="#{manager.saved}">Изменения сохранены</div>
+    <div th:if="${flash['deleted']}" class="alert alert-success" th:text="#{manager.deleted}">Автомобиль удалён</div>
 
     <div class="card">
         <div class="table-responsive">

@@ -10,8 +10,8 @@
         <a class="btn btn-primary" th:href="@{/cars}" th:text="#{myrentals.new}">Новый заказ</a>
     </div>
 
-    <div th:if="${param.created}" class="alert alert-success" th:text="#{rental.created}">Заявка оформлена</div>
-    <div th:if="${param.cancelled}" class="alert alert-info" th:text="#{rental.cancelled}">Заявка отменена</div>
+    <div th:if="${flash['created']}" class="alert alert-success" th:text="#{rental.created}">Заявка оформлена</div>
+    <div th:if="${flash['cancelled']}" class="alert alert-info" th:text="#{rental.cancelled}">Заявка отменена</div>
 
     <div class="card">
         <div class="table-responsive">

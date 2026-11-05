@@ -7,8 +7,8 @@
 <main class="container py-4">
     <h1 class="h3 mb-4" th:text="#{admin.title}">Управление пользователями</h1>
 
-    <div th:if="${param.updated}" class="alert alert-success" th:text="#{admin.roleChanged}">Роль изменена</div>
-    <div th:if="${param.deleted}" class="alert alert-success" th:text="#{admin.deleted}">Пользователь удалён</div>
+    <div th:if="${flash['updated']}" class="alert alert-success" th:text="#{admin.roleChanged}">Роль изменена</div>
+    <div th:if="${flash['deleted']}" class="alert alert-success" th:text="#{admin.deleted}">Пользователь удалён</div>
 
     <div class="card">
         <div class="table-responsive">

@@ -7,9 +7,14 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.util.UriComponentsBuilder;
 
+import java.util.HashMap;
+import java.util.Map;
+
 /**
  * Передаёт в каждый шаблон служебные данные:
  *  - currentUrl — текущий адрес без параметра lang (для переключателя RU/EN);
+ *  - flash — параметры запроса (уведомления вида ?saved=true): в Thymeleaf 3.1
+ *    доступ к объекту param из шаблонов убран, поэтому прокидываем вручную;
  *  - mailEnabled — настроена ли отправка писем (от этого зависит подсказка
  *    про письмо подтверждения на форме регистрации).
  */
@@ -18,6 +23,13 @@ import org.springframework.web.util.UriComponentsBuilder;
 public class UiContextAdvice {
 
     private final MailService mailService;
+
+    @ModelAttribute("flash")
+    public Map<String, String> flash(HttpServletRequest request) {
+        Map<String, String> params = new HashMap<>();
+        request.getParameterMap().forEach((key, values) -> params.put(key, values[0]));
+        return params;
+    }
 
     @ModelAttribute("currentUrl")
     public String currentUrl(HttpServletRequest request) {

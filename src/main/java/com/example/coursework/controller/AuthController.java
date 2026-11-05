@@ -36,7 +36,7 @@ public class AuthController {
     @GetMapping("/verify")
     public String verify(@RequestParam(value = "token", required = false) String token) {
         boolean ok = verificationService.verify(token);
-        return "redirect:/login?" + (ok ? "verified=true" : "verify-failed=true");
+        return "redirect:/login?" + (ok ? "verified=true" : "verifyFailed=true");
     }
 
     @GetMapping("/register")
