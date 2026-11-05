@@ -1,5 +1,7 @@
 package com.example.coursework.model;
 
+import com.example.coursework.model.DriveType;
+import com.example.coursework.model.Transmission;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -57,4 +59,18 @@ public class Car {
     /** Путь к фотографии автомобиля, например /img/cars/toyota-camry.svg. */
     @Column(name = "photo_url", length = 255)
     private String photoUrl;
+
+    /** Объём двигателя, литры (например 2.5). */
+    @Column(name = "engine_volume", precision = 2, scale = 1)
+    private BigDecimal engineVolume;
+
+    /** Тип привода: передний, задний, полный. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "drive_type", length = 15)
+    private DriveType driveType;
+
+    /** Коробка передач: автомат, механика, вариатор. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "transmission", length = 15)
+    private Transmission transmission;
 }

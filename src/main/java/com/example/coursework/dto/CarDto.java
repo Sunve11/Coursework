@@ -1,5 +1,9 @@
 package com.example.coursework.dto;
 
+import com.example.coursework.model.DriveType;
+import com.example.coursework.model.Transmission;
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -46,4 +50,17 @@ public class CarDto {
     /** Ссылка на фото, например /img/cars/toyota-camry.svg (необязательно). */
     @Size(max = 255, message = "{car.photo.size}")
     private String photoUrl;
+
+    /** Объём двигателя, литры. */
+    @NotNull(message = "{car.volume.notNull}")
+    @DecimalMin(value = "0.5", message = "{car.volume.range}")
+    @DecimalMax(value = "8.0", message = "{car.volume.range}")
+    @Digits(integer = 1, fraction = 1, message = "{car.volume.range}")
+    private BigDecimal engineVolume;
+
+    @NotNull(message = "{car.drive.notNull}")
+    private DriveType driveType;
+
+    @NotNull(message = "{car.trans.notNull}")
+    private Transmission transmission;
 }

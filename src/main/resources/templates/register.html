@@ -22,6 +22,14 @@
                                  th:errors="*{username}">Ошибка</div>
                         </div>
                         <div class="mb-3">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" th:field="*{email}" id="email" class="form-control"
+                                   placeholder="ivan@example.com" autocomplete="email"
+                                   th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}"
+                                 th:errors="*{email}">Ошибка</div>
+                        </div>
+                        <div class="mb-3">
                             <label for="password" class="form-label" th:text="#{login.password}">Пароль</label>
                             <input type="password" th:field="*{password}" id="password" class="form-control"
                                    th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'"

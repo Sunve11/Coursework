@@ -47,6 +47,36 @@
                             <div class="invalid-feedback" th:if="${#fields.hasErrors('pricePerDay')}"
                                  th:errors="*{pricePerDay}">Ошибка</div>
                         </div>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="engineVolume" class="form-label" th:text="#{car.form.engine}">Объём двигателя, л *</label>
+                                <input type="number" th:field="*{engineVolume}" id="engineVolume" class="form-control"
+                                       step="0.1" min="0.5" max="8"
+                                       th:classappend="${#fields.hasErrors('engineVolume')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('engineVolume')}"
+                                     th:errors="*{engineVolume}">Ошибка</div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="transmission" class="form-label" th:text="#{car.form.transmission}">Коробка передач *</label>
+                                <select th:field="*{transmission}" id="transmission" class="form-select"
+                                        th:classappend="${#fields.hasErrors('transmission')} ? 'is-invalid'">
+                                    <option th:each="t : ${T(com.example.coursework.model.Transmission).values()}"
+                                            th:value="${t.name()}" th:text="#{${'car.trans.' + t.name()}}">Автомат</option>
+                                </select>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('transmission')}"
+                                     th:errors="*{transmission}">Ошибка</div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="driveType" class="form-label" th:text="#{car.form.drive}">Привод *</label>
+                                <select th:field="*{driveType}" id="driveType" class="form-select"
+                                        th:classappend="${#fields.hasErrors('driveType')} ? 'is-invalid'">
+                                    <option th:each="d : ${T(com.example.coursework.model.DriveType).values()}"
+                                            th:value="${d.name()}" th:text="#{${'car.drive.' + d.name()}}">Передний</option>
+                                </select>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('driveType')}"
+                                     th:errors="*{driveType}">Ошибка</div>
+                            </div>
+                        </div>
                         <div class="mb-4">
                             <label for="photoUrl" class="form-label" th:text="#{car.form.photo}">Ссылка на фото</label>
                             <input type="text" th:field="*{photoUrl}" id="photoUrl" class="form-control"

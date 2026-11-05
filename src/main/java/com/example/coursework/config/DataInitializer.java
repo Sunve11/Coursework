@@ -1,7 +1,9 @@
 package com.example.coursework.config;
 
 import com.example.coursework.dto.CarDto;
+import com.example.coursework.model.DriveType;
 import com.example.coursework.model.Role;
+import com.example.coursework.model.Transmission;
 import com.example.coursework.service.CarService;
 import com.example.coursework.service.UserService;
 import lombok.RequiredArgsConstructor;
@@ -14,10 +16,11 @@ import java.util.List;
 
 /**
  * Наполнение базы демонстрационными данными при запуске:
- *  - три учётные записи (по одной на каждую роль) создаются один раз;
+ *  - три учётные записи (по одной на каждую роль) создаются один раз,
+ *    email поддерживается актуальным даже для баз, созданных раньше;
  *  - автопарк из 12 автомобилей поддерживается актуальным при каждом
  *    старте: новые демо-машины добавляются, у существующих обновляются
- *    цена (USD) и фото.
+ *    цена, фото и характеристики.
  */
 @Slf4j
 @Component
@@ -30,10 +33,15 @@ public class DataInitializer implements CommandLineRunner {
     @Override
     public void run(String... args) {
         if (!userService.existsByUsername("admin")) {
-            userService.createUser("admin", "admin123", Role.ADMIN);
-            userService.createUser("manager", "manager123", Role.MANAGER);
-            userService.createUser("client", "client123", Role.CLIENT);
+            userService.createUser("admin", "admin@carrent.com", "admin123", Role.ADMIN);
+            userService.createUser("manager", "manager@carrent.com", "manager123", Role.MANAGER);
+            userService.createUser("client", "client@carrent.com", "client123", Role.CLIENT);
             log.info("Demo accounts created: admin/admin123, manager/manager123, client/client123");
+        } else {
+            // Базы, созданные до появления входа по email
+            userService.setEmailIfMissing("admin", "admin@carrent.com");
+            userService.setEmailIfMissing("manager", "manager@carrent.com");
+            userService.setEmailIfMissing("client", "client@carrent.com");
         }
         demoCars().forEach(carService::upsertDemoCar);
         log.info("Demo fleet is up to date ({} cars)", carService.count());
@@ -41,28 +49,32 @@ public class DataInitializer implements CommandLineRunner {
 
     private static List<CarDto> demoCars() {
         return List.of(
-                car("Toyota", "Camry", "А123ВС77", "55", "/img/cars/toyota-camry.svg"),
-                car("Kia", "Rio", "В456ЕК123", "35", "/img/cars/kia-rio.svg"),
-                car("Hyundai", "Solaris", "Е777ММ50", "33", "/img/cars/hyundai-solaris.svg"),
-                car("Skoda", "Octavia", "К203ТХ99", "48", "/img/cars/skoda-octavia.svg"),
-                car("Lada", "Vesta", "О555ОР77", "28", "/img/cars/lada-vesta.svg"),
-                car("Volkswagen", "Tiguan", "Т678УХ77", "65", "/img/cars/vw-tiguan.svg"),
-                car("Toyota", "RAV4", "Р901ВВ99", "70", "/img/cars/toyota-rav4.svg"),
-                car("Honda", "CR-V", "Х234СС77", "68", "/img/cars/honda-crv.svg"),
-                car("Mazda", "CX-5", "М567КХ77", "60", "/img/cars/mazda-cx5.svg"),
-                car("BMW", "530i", "В891МН77", "110", "/img/cars/bmw-5series.svg"),
-                car("Mercedes-Benz", "E200", "Е345ТМ97", "115", "/img/cars/mercedes-e200.svg"),
-                car("Audi", "A4", "А678ОР99", "95", "/img/cars/audi-a4.svg")
+                car("Toyota", "Camry", "А123ВС77", "55", "/img/cars/toyota-camry.svg", "2.5", DriveType.FRONT, Transmission.AUTOMATIC),
+                car("Kia", "Rio", "В456ЕК123", "35", "/img/cars/kia-rio.svg", "1.6", DriveType.FRONT, Transmission.AUTOMATIC),
+                car("Hyundai", "Solaris", "Е777ММ50", "33", "/img/cars/hyundai-solaris.svg", "1.6", DriveType.FRONT, Transmission.MANUAL),
+                car("Skoda", "Octavia", "К203ТХ99", "48", "/img/cars/skoda-octavia.svg", "1.4", DriveType.FRONT, Transmission.AUTOMATIC),
+                car("Lada", "Vesta", "О555ОР77", "28", "/img/cars/lada-vesta.svg", "1.8", DriveType.FRONT, Transmission.MANUAL),
+                car("Volkswagen", "Tiguan", "Т678УХ77", "65", "/img/cars/vw-tiguan.svg", "2.0", DriveType.ALL, Transmission.AUTOMATIC),
+                car("Toyota", "RAV4", "Р901ВВ99", "70", "/img/cars/toyota-rav4.svg", "2.5", DriveType.ALL, Transmission.CVT),
+                car("Honda", "CR-V", "Х234СС77", "68", "/img/cars/honda-crv.svg", "1.5", DriveType.ALL, Transmission.CVT),
+                car("Mazda", "CX-5", "М567КХ77", "60", "/img/cars/mazda-cx5.svg", "2.5", DriveType.ALL, Transmission.AUTOMATIC),
+                car("BMW", "530i", "В891МН77", "110", "/img/cars/bmw-5series.svg", "2.0", DriveType.REAR, Transmission.AUTOMATIC),
+                car("Mercedes-Benz", "E200", "Е345ТМ97", "115", "/img/cars/mercedes-e200.svg", "2.0", DriveType.REAR, Transmission.AUTOMATIC),
+                car("Audi", "A4", "А678ОР99", "95", "/img/cars/audi-a4.svg", "2.0", DriveType.ALL, Transmission.AUTOMATIC)
         );
     }
 
-    private static CarDto car(String brand, String model, String plate, String price, String photoUrl) {
+    private static CarDto car(String brand, String model, String plate, String price, String photoUrl,
+                              String engineVolume, DriveType driveType, Transmission transmission) {
         CarDto dto = new CarDto();
         dto.setBrand(brand);
         dto.setModel(model);
         dto.setLicensePlate(plate);
         dto.setPricePerDay(new BigDecimal(price));
         dto.setPhotoUrl(photoUrl);
+        dto.setEngineVolume(new BigDecimal(engineVolume));
+        dto.setDriveType(driveType);
+        dto.setTransmission(transmission);
         return dto;
     }
 }

@@ -38,11 +38,18 @@ public class AuthController {
     @PostMapping("/register")
     public String register(@Valid @ModelAttribute("registrationDto") RegistrationDto dto,
                            BindingResult result) {
+        // Email храним в нижнем регистре
+        if (dto.getEmail() != null) {
+            dto.setEmail(dto.getEmail().trim().toLowerCase());
+        }
         if (!Objects.equals(dto.getPassword(), dto.getConfirmPassword())) {
             result.rejectValue("confirmPassword", "Diff.passwords", messages.get("biz.passwords.different"));
         }
         if (userService.existsByUsername(dto.getUsername())) {
             result.rejectValue("username", "Dup.username", messages.get("biz.username.taken"));
+        }
+        if (userService.existsByEmail(dto.getEmail())) {
+            result.rejectValue("email", "Dup.email", messages.get("biz.email.taken"));
         }
         if (result.hasErrors()) {
             return "register";

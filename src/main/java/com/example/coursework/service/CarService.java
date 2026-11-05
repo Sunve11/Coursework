@@ -78,6 +78,9 @@ public class CarService {
                 .pricePerDay(dto.getPricePerDay())
                 .status(CarStatus.AVAILABLE)
                 .photoUrl(dto.getPhotoUrl())
+                .engineVolume(dto.getEngineVolume())
+                .driveType(dto.getDriveType())
+                .transmission(dto.getTransmission())
                 .build());
         log.info("Added car {} {}", car.getBrand(), car.getModel());
         return car;
@@ -95,6 +98,9 @@ public class CarService {
         car.setLicensePlate(plate);
         car.setPricePerDay(dto.getPricePerDay());
         car.setPhotoUrl(dto.getPhotoUrl());
+        car.setEngineVolume(dto.getEngineVolume());
+        car.setDriveType(dto.getDriveType());
+        car.setTransmission(dto.getTransmission());
         return car;
     }
 
@@ -124,6 +130,9 @@ public class CarService {
             Car car = existing.get();
             car.setPricePerDay(dto.getPricePerDay());
             car.setPhotoUrl(dto.getPhotoUrl());
+            car.setEngineVolume(dto.getEngineVolume());
+            car.setDriveType(dto.getDriveType());
+            car.setTransmission(dto.getTransmission());
             return;
         }
         create(dto);

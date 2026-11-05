@@ -17,6 +17,7 @@
                 <tr>
                     <th th:text="#{table.id}">ID</th>
                     <th th:text="#{table.username}">Имя пользователя</th>
+                    <th th:text="#{table.email}">Email</th>
                     <th th:text="#{table.role}">Роль</th>
                     <th class="text-end" th:text="#{table.actions}">Действия</th>
                 </tr>
@@ -26,6 +27,7 @@
                     th:classappend="${user.username == currentUsername} ? 'table-secondary'">
                     <td th:text="${user.id}">1</td>
                     <td class="fw-semibold" th:text="${user.username}">admin</td>
+                    <td th:text="${user.email} ?: '—'">admin@carrent.com</td>
                     <td>
                         <span class="badge text-bg-dark" th:text="#{${'role.' + user.role.name()}}">Администратор</span>
                     </td>

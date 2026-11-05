@@ -22,6 +22,7 @@ import java.util.List;
 /**
  * Работа с пользователями: регистрация, смена роли, удаление,
  * а также интеграция со Spring Security (UserDetailsService).
+ * Вход в систему выполняется по имени пользователя или по email.
  */
 @Slf4j
 @Service
@@ -35,11 +36,14 @@ public class UserService implements UserDetailsService {
 
     /**
      * Spring Security вызывает этот метод при аутентификации на форме входа.
+     * В поле логина можно ввести как имя пользователя, так и email.
      */
     @Override
-    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
+    public UserDetails loadUserByUsername(String login) throws UsernameNotFoundException {
+        String normalized = login == null ? "" : login.trim();
+        User user = userRepository.findByUsername(normalized)
+                .or(() -> userRepository.findByEmail(normalized.toLowerCase()))
+                .orElseThrow(() -> new UsernameNotFoundException("User not found: " + normalized));
         return org.springframework.security.core.userdetails.User.builder()
                 .username(user.getUsername())
                 .password(user.getPassword())
@@ -52,21 +56,39 @@ public class UserService implements UserDetailsService {
         if (!dto.getPassword().equals(dto.getConfirmPassword())) {
             throw new BusinessRuleException(messages.get("biz.passwords.different"));
         }
-        return createUser(dto.getUsername(), dto.getPassword(), Role.CLIENT);
+        if (userRepository.existsByEmail(normalizeEmail(dto.getEmail()))) {
+            throw new BusinessRuleException(messages.get("biz.email.taken"));
+        }
+        return createUser(dto.getUsername(), dto.getEmail(), dto.getPassword(), Role.CLIENT);
     }
 
     @Transactional
-    public User createUser(String username, String rawPassword, Role role) {
+    public User createUser(String username, String email, String rawPassword, Role role) {
         if (userRepository.existsByUsername(username)) {
             throw new BusinessRuleException(messages.get("biz.username.taken"));
         }
+        String normalizedEmail = normalizeEmail(email);
+        if (normalizedEmail != null && userRepository.existsByEmail(normalizedEmail)) {
+            throw new BusinessRuleException(messages.get("biz.email.taken"));
+        }
         User user = userRepository.save(User.builder()
                 .username(username)
+                .email(normalizedEmail)
                 .password(passwordEncoder.encode(rawPassword))
                 .role(role)
                 .build());
-        log.info("Created user '{}' with role {}", username, role);
+        log.info("Created user '{}' ({}) with role {}", username, normalizedEmail, role);
         return user;
+    }
+
+    /** Выставляет demo-адреса учётным записям, созданным до появления email. */
+    @Transactional
+    public void setEmailIfMissing(String username, String email) {
+        userRepository.findByUsername(username).ifPresent(user -> {
+            if (user.getEmail() == null || user.getEmail().isBlank()) {
+                user.setEmail(normalizeEmail(email));
+            }
+        });
     }
 
     public List<User> findAll() {
@@ -80,6 +102,10 @@ public class UserService implements UserDetailsService {
 
     public boolean existsByUsername(String username) {
         return userRepository.existsByUsername(username);
+    }
+
+    public boolean existsByEmail(String email) {
+        return userRepository.existsByEmail(normalizeEmail(email));
     }
 
     @Transactional
@@ -108,5 +134,13 @@ public class UserService implements UserDetailsService {
     private User getUser(Long id) {
         return userRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException(messages.get("error.user.notFound")));
+    }
+
+    private static String normalizeEmail(String email) {
+        if (email == null) {
+            return null;
+        }
+        String normalized = email.trim().toLowerCase();
+        return normalized.isBlank() ? null : normalized;
     }
 }

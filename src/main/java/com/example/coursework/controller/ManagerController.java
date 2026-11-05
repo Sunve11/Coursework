@@ -95,6 +95,9 @@ public class ManagerController {
         dto.setLicensePlate(car.getLicensePlate());
         dto.setPricePerDay(car.getPricePerDay());
         dto.setPhotoUrl(car.getPhotoUrl());
+        dto.setEngineVolume(car.getEngineVolume());
+        dto.setDriveType(car.getDriveType());
+        dto.setTransmission(car.getTransmission());
         return dto;
     }
 

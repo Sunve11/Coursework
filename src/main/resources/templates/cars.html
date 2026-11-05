@@ -23,6 +23,9 @@
                     <th th:text="#{table.photo}">Фото</th>
                     <th th:text="#{table.car}">Марка и модель</th>
                     <th th:text="#{table.plate}">Госномер</th>
+                    <th th:text="#{car.engine}">Двигатель</th>
+                    <th th:text="#{car.transmission}">Коробка</th>
+                    <th th:text="#{car.drive}">Привод</th>
                     <th class="text-end" th:text="#{table.price}">Цена за сутки</th>
                     <th th:text="#{table.status}">Статус</th>
                     <th></th>
@@ -37,6 +40,11 @@
                     </td>
                     <td class="fw-semibold" th:text="${car.brand} + ' ' + ${car.model}">Toyota Camry</td>
                     <td th:text="${car.licensePlate}">А123ВС77</td>
+                    <td th:if="${car.engineVolume != null}"
+                        th:text="${car.engineVolume} + ' ' + #{car.volume.unit}">2.5 л</td>
+                    <td th:unless="${car.engineVolume != null}">—</td>
+                    <td th:text="#{${'car.trans.' + car.transmission.name()}}">Автомат</td>
+                    <td th:text="#{${'car.drive.' + car.driveType.name()}}">Передний</td>
                     <td class="text-end"
                         th:text="'$' + ${#numbers.formatDecimal(car.pricePerDay, 1, 0)} + ' ' +
                                  #{currency.perDay}">$55/сутки</td>
@@ -51,7 +59,7 @@
                     </td>
                 </tr>
                 <tr th:if="${#lists.isEmpty(cars)}">
-                    <td colspan="6" class="text-center text-muted py-4" th:text="#{empty.cars}">Автомобили не найдены</td>
+                    <td colspan="9" class="text-center text-muted py-4" th:text="#{empty.cars}">Автомобили не найдены</td>
                 </tr>
                 </tbody>
             </table>
