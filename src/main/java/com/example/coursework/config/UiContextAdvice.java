@@ -1,17 +1,23 @@
 package com.example.coursework.config;
 
+import com.example.coursework.service.MailService;
 import jakarta.servlet.http.HttpServletRequest;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.util.UriComponentsBuilder;
 
 /**
- * Передаёт в каждый шаблон текущий адрес страницы без параметра lang —
- * используется переключателем языка RU/EN, чтобы сохранить путь и
- * прочие параметры (например carId в форме аренды).
+ * Передаёт в каждый шаблон служебные данные:
+ *  - currentUrl — текущий адрес без параметра lang (для переключателя RU/EN);
+ *  - mailEnabled — настроена ли отправка писем (от этого зависит подсказка
+ *    про письмо подтверждения на форме регистрации).
  */
 @ControllerAdvice
+@RequiredArgsConstructor
 public class UiContextAdvice {
+
+    private final MailService mailService;
 
     @ModelAttribute("currentUrl")
     public String currentUrl(HttpServletRequest request) {
@@ -25,5 +31,10 @@ public class UiContextAdvice {
             }
         }
         return builder.build().toUriString();
+    }
+
+    @ModelAttribute("mailEnabled")
+    public boolean mailEnabled() {
+        return mailService.isConfigured();
     }
 }

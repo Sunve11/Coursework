@@ -54,4 +54,12 @@ public class User {
      */
     @Column(length = 100)
     private String email;
+
+    /**
+     * Подтвердил ли пользователь email. При регистрации через форму
+     * выставляется в false до перехода по ссылке из письма. Для записей,
+     * созданных в старых базах (NULL), трактуется как подтверждённый.
+     */
+    @Column(name = "enabled")
+    private Boolean enabled;
 }

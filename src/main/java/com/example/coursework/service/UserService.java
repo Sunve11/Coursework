@@ -10,6 +10,7 @@ import com.example.coursework.repository.UserRepository;
 import com.example.coursework.util.Messages;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.mail.MailException;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -33,10 +34,13 @@ public class UserService implements UserDetailsService {
     private final RentalRepository rentalRepository;
     private final PasswordEncoder passwordEncoder;
     private final Messages messages;
+    private final MailService mailService;
+    private final VerificationService verificationService;
 
     /**
      * Spring Security вызывает этот метод при аутентификации на форме входа.
      * В поле логина можно ввести как имя пользователя, так и email.
+     * Учетная запись с неподтверждённым email (enabled = false) не пускается.
      */
     @Override
     public UserDetails loadUserByUsername(String login) throws UsernameNotFoundException {
@@ -48,6 +52,8 @@ public class UserService implements UserDetailsService {
                 .username(user.getUsername())
                 .password(user.getPassword())
                 .roles(user.getRole().name())
+                // Записи из старых баз (enabled = NULL) считаем подтверждёнными
+                .disabled(!Boolean.TRUE.equals(user.getEnabled()))
                 .build();
     }
 
@@ -59,7 +65,24 @@ public class UserService implements UserDetailsService {
         if (userRepository.existsByEmail(normalizeEmail(dto.getEmail()))) {
             throw new BusinessRuleException(messages.get("biz.email.taken"));
         }
-        return createUser(dto.getUsername(), dto.getEmail(), dto.getPassword(), Role.CLIENT);
+        User user = createUser(dto.getUsername(), dto.getEmail(), dto.getPassword(), Role.CLIENT);
+        user.setEnabled(false); // до подтверждения по ссылке из письма
+
+        if (mailService.isConfigured()) {
+            String link = verificationService.createLink(user);
+            try {
+                mailService.sendVerificationLink(user.getEmail(), link);
+            } catch (MailException e) {
+                log.error("Failed to send verification email to {}", user.getEmail(), e);
+                // RuntimeException -> транзакция откатится, запись не создастся
+                throw new BusinessRuleException(messages.get("biz.email.sendFailed"));
+            }
+        } else {
+            // Почта не настроена (локальная разработка): подтверждение не требуется
+            user.setEnabled(true);
+            log.warn("Mail is not configured — user '{}' registered without email verification", user.getUsername());
+        }
+        return user;
     }
 
     @Transactional
@@ -76,6 +99,7 @@ public class UserService implements UserDetailsService {
                 .email(normalizedEmail)
                 .password(passwordEncoder.encode(rawPassword))
                 .role(role)
+                .enabled(true) // демо-администраторы и менеджеры создаются сразу активными
                 .build());
         log.info("Created user '{}' ({}) with role {}", username, normalizedEmail, role);
         return user;

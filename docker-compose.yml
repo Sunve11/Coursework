@@ -34,6 +34,12 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/carrental
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: 277353
+      # Почта для писем подтверждения — из файла .env рядом с compose
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8080}
     ports:
       - "8080:8080"                   # http://localhost:8080
     restart: unless-stopped

@@ -34,3 +34,6 @@ build/
 
 ### ZCode ###
 .zcode/
+
+# Секреты Docker (пароль почты)
+.env

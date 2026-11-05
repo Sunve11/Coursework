@@ -12,6 +12,9 @@
                     <h1 class="h4 mb-4 text-center" th:text="#{login.title}">Вход в систему</h1>
 
                     <div th:if="${param.error}" class="alert alert-danger" th:text="#{login.error}">Ошибка</div>
+                    <div th:if="${param.disabled}" class="alert alert-warning" th:text="#{login.disabled}">Аккаунт не активирован</div>
+                    <div th:if="${param.verified}" class="alert alert-success" th:text="#{login.verified}">Email подтверждён</div>
+                    <div th:if="${param.verifyFailed}" class="alert alert-danger" th:text="#{login.verifyFailed}">Ссылка недействительна</div>
                     <div th:if="${param.logout}" class="alert alert-info" th:text="#{login.logout}">Вы вышли</div>
                     <div th:if="${param.registered}" class="alert alert-success" th:text="#{login.registered}">
                         Регистрация завершена
