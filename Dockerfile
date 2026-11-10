@@ -12,8 +12,9 @@ COPY src ./src
 RUN mvn -B -q package -DskipTests
 
 # ---------- Этап 2: запуск ----------
-# В финальном образе нет Maven и исходников — только JRE и готовый jar
-FROM eclipse-temurin:21-jre
+# JRE 25: с Java 21 в контейнере SMTP-сессии с Gmail обрывались по таймауту
+# (сетевой путь пропускал curl и Java 25, но не Java 21) — на 25 работает
+FROM eclipse-temurin:25-jre
 WORKDIR /app
 COPY --from=build /workspace/target/*.jar app.jar
 EXPOSE 8080

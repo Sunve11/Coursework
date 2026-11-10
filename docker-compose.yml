@@ -39,6 +39,8 @@ services:
       MAIL_PASSWORD: ${MAIL_PASSWORD:-}
       MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
       MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_SSL: ${MAIL_SSL:-false}
+      MAIL_STARTTLS: ${MAIL_STARTTLS:-true}
       APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8080}
     ports:
       - "8080:8080"                   # http://localhost:8080
@@ -46,3 +48,11 @@ services:
 
 volumes:
   pgdata:
+
+# Сниженный MTU: большие TLS-пакеты (сертификаты Gmail) не проходили
+# через NAT Docker Desktop, из-за чего отправка письма подвисала
+networks:
+  default:
+    driver: bridge
+    driver_opts:
+      com.docker.network.driver.mtu: 1400

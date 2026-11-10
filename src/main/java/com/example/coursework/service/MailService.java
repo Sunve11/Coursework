@@ -26,9 +26,13 @@ public class MailService {
     @Value("${spring.mail.username:}")
     private String from;
 
+    @Value("${spring.mail.password:}")
+    private String password;
+
     /** true, если заданы и логин, и пароль почтового ящика-отправителя. */
     public boolean isConfigured() {
-        return from != null && !from.isBlank();
+        return from != null && !from.isBlank()
+                && password != null && !password.isBlank();
     }
 
     /**
