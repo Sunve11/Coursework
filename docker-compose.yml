@@ -10,6 +10,10 @@ services:
       POSTGRES_DB: carrental          # база создаётся автоматически при старте
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: 277353
+    ports:
+      # Доступ к БД для настольных инструментов (DBeaver, IntelliJ IDEA).
+      # Хост-порт 5433: 5432 занята старым контейнером my-postgres
+      - "127.0.0.1:5433:5432"
     volumes:
       # Данные переживают пересоздание контейнера
       # (для PostgreSQL 18+ том монтируется на /var/lib/postgresql)
@@ -20,6 +24,21 @@ services:
       interval: 5s
       timeout: 5s
       retries: 12
+    restart: unless-stopped
+
+  # ---------- Веб-интерфейс для просмотра/редактирования БД ----------
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: carrental-pgadmin
+    environment:
+      # Логин на http://localhost:5050
+      PGADMIN_DEFAULT_EMAIL: admin@carrent.com
+      PGADMIN_DEFAULT_PASSWORD: 277353
+    ports:
+      # Привязка только к localhost: pgAdmin не должен быть доступен по Wi-Fi
+      - "127.0.0.1:5050:80"
+    depends_on:
+      - db
     restart: unless-stopped
 
   # ---------- Приложение Spring Boot ----------
