@@ -15,8 +15,11 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Управление автопарком: CRUD автомобилей, поиск, защита от удаления
@@ -53,6 +56,16 @@ public class CarService {
 
     public long count() {
         return carRepository.count();
+    }
+
+    /**
+     * id машин, находящихся в аренде сегодня (есть подтверждённая аренда,
+     * покрывающая текущую дату). Используется для вычисляемого бейджа
+     * занятости: хранимый статус машины больше не меняется арендами.
+     */
+    public Set<Long> busyCarIdsToday() {
+        return new HashSet<>(rentalRepository.findCarIdsBusyOn(
+                com.example.coursework.model.RentalStatus.ACTIVE, LocalDate.now()));
     }
 
     public Car findById(Long id) {

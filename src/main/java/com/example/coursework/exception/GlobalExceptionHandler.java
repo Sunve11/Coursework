@@ -38,6 +38,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(BusinessRuleException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
     public String handleBusinessRule(BusinessRuleException e, Model model) {
         log.warn("Business rule violated: {}", e.getMessage());
         model.addAttribute("message", e.getMessage());

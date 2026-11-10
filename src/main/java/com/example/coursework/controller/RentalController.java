@@ -3,7 +3,6 @@ package com.example.coursework.controller;
 import com.example.coursework.dto.RentalDto;
 import com.example.coursework.exception.BusinessRuleException;
 import com.example.coursework.model.Car;
-import com.example.coursework.model.CarStatus;
 import com.example.coursework.service.CarService;
 import com.example.coursework.service.RentalService;
 import com.example.coursework.util.Messages;
@@ -33,9 +32,6 @@ public class RentalController {
     @GetMapping("/rentals/new")
     public String rentalForm(@RequestParam Long carId, Model model) {
         Car car = carService.findById(carId);
-        if (car.getStatus() != CarStatus.AVAILABLE) {
-            throw new BusinessRuleException(messages.get("biz.car.busy"));
-        }
         RentalDto rentalDto = new RentalDto();
         rentalDto.setCarId(carId);
         model.addAttribute("rentalDto", rentalDto);

@@ -53,6 +53,8 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/carrental
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: 277353
+      # Локальное время приложения: бейдж «В аренде сегодня» и валидация дат
+      TZ: Europe/Minsk
       # Почта для писем подтверждения — из файла .env рядом с compose
       MAIL_USERNAME: ${MAIL_USERNAME:-}
       MAIL_PASSWORD: ${MAIL_PASSWORD:-}

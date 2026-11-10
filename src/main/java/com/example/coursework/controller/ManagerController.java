@@ -36,6 +36,7 @@ public class ManagerController {
     @GetMapping("/cars")
     public String cars(Model model) {
         model.addAttribute("cars", carService.findAll());
+        model.addAttribute("busyCarIds", carService.busyCarIdsToday());
         return "manager/cars";
     }
 

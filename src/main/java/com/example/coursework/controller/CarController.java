@@ -20,6 +20,7 @@ public class CarController {
     public String cars(@RequestParam(name = "q", required = false) String query, Model model) {
         model.addAttribute("query", query);
         model.addAttribute("cars", carService.search(query));
+        model.addAttribute("busyCarIds", carService.busyCarIdsToday());
         return "cars";
     }
 }

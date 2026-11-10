@@ -4,7 +4,6 @@ import com.example.coursework.dto.RentalDto;
 import com.example.coursework.exception.BusinessRuleException;
 import com.example.coursework.exception.NotFoundException;
 import com.example.coursework.model.Car;
-import com.example.coursework.model.CarStatus;
 import com.example.coursework.model.Rental;
 import com.example.coursework.model.RentalStatus;
 import com.example.coursework.model.User;
@@ -17,13 +16,16 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 /**
- * Жизненный цикл аренды и синхронизация статусов автомобиля:
- * заявка клиента (PENDING) -> подтверждение менеджера (ACTIVE, машина RENTED)
- * -> завершение (COMPLETED, машина AVAILABLE); отмена возможна на любом этапе.
+ * Бронирование по датам: подтверждённая аренда занимает автомобиль только
+ * на свой период, остальные даты остаются доступны другим клиентам.
+ * Пересечение периодов проверяется при оформлении заявки и повторно —
+ * при подтверждении менеджером (две непересекающиеся заявки могут
+ * подтверждаться обе, а пересекающиеся — только первая).
  */
 @Slf4j
 @Service
@@ -49,8 +51,9 @@ public class RentalService {
     }
 
     /**
-     * Клиент оформляет заявку на аренду. Машина блокируется только при
-     * подтверждении, поэтому доступность проверяется ещё раз на confirm.
+     * Клиент оформляет заявку на аренду. Даты проверяются на пересечение
+     * с уже подтверждёнными арендами этой машины; сама машина остаётся
+     * доступной для других дат.
      */
     @Transactional
     public Rental create(RentalDto dto, String clientUsername) {
@@ -58,11 +61,11 @@ public class RentalService {
         Car car = carRepository.findById(dto.getCarId())
                 .orElseThrow(() -> new NotFoundException(messages.get("error.car.notFound")));
 
-        if (car.getStatus() != CarStatus.AVAILABLE) {
-            throw new BusinessRuleException(messages.get("biz.car.busy"));
-        }
         if (dto.getEndDate().isBefore(dto.getStartDate())) {
             throw new BusinessRuleException(messages.get("biz.dates.wrong"));
+        }
+        if (isPeriodBooked(car.getId(), dto.getStartDate(), dto.getEndDate(), null)) {
+            throw new BusinessRuleException(messages.get("biz.car.dates.busy"));
         }
 
         long days = Math.max(1, ChronoUnit.DAYS.between(dto.getStartDate(), dto.getEndDate()));
@@ -81,23 +84,27 @@ public class RentalService {
         return rental;
     }
 
-    /** Менеджер подтверждает заявку: машина передаётся клиенту (RENTED). */
+    /**
+     * Менеджер подтверждает заявку: статус становится ACTIVE, статус
+     * самой машины не меняется — она остаётся доступной для других дат.
+     * Повторная проверка пересечения защищает от подтверждения двух
+     * конкурирующих заявок на одни даты.
+     */
     @Transactional
     public void confirm(Long rentalId) {
         Rental rental = getRental(rentalId);
         if (rental.getStatus() != RentalStatus.PENDING) {
             throw new BusinessRuleException(messages.get("biz.rental.notPending"));
         }
-        Car car = rental.getCar();
-        if (car.getStatus() != CarStatus.AVAILABLE) {
-            throw new BusinessRuleException(messages.get("biz.car.unavailable"));
+        if (isPeriodBooked(rental.getCar().getId(), rental.getStartDate(), rental.getEndDate(), rental.getId())) {
+            throw new BusinessRuleException(messages.get("biz.car.dates.busy"));
         }
-        car.setStatus(CarStatus.RENTED);
         rental.setStatus(RentalStatus.ACTIVE);
-        log.info("Rental #{} confirmed, car {} handed over to client", rentalId, car.getLicensePlate());
+        log.info("Rental #{} confirmed for car {} (dates {}..{}) — car stays available for other dates",
+                rentalId, rental.getCar().getLicensePlate(), rental.getStartDate(), rental.getEndDate());
     }
 
-    /** Менеджер завершает активную аренду: машина возвращается в автопарк. */
+    /** Менеджер завершает аренду: период освобождается. */
     @Transactional
     public void complete(Long rentalId) {
         Rental rental = getRental(rentalId);
@@ -105,7 +112,6 @@ public class RentalService {
             throw new BusinessRuleException(messages.get("biz.rental.notActive"));
         }
         rental.setStatus(RentalStatus.COMPLETED);
-        rental.getCar().setStatus(CarStatus.AVAILABLE);
         log.info("Rental #{} completed", rentalId);
     }
 
@@ -135,10 +141,16 @@ public class RentalService {
         if (rental.getStatus() == RentalStatus.COMPLETED || rental.getStatus() == RentalStatus.CANCELLED) {
             throw new BusinessRuleException(messages.get("biz.rental.closed"));
         }
-        if (rental.getStatus() == RentalStatus.ACTIVE) {
-            rental.getCar().setStatus(CarStatus.AVAILABLE);
-        }
         rental.setStatus(RentalStatus.CANCELLED);
+    }
+
+    /** Пересекается ли период с подтверждёнными арендами машины (optionally исключая саму заявку). */
+    private boolean isPeriodBooked(Long carId, LocalDate startDate, LocalDate endDate, Long excludeRentalId) {
+        return excludeRentalId == null
+                ? rentalRepository.existsByCarIdAndStatusAndStartDateLessThanEqualAndEndDateGreaterThanEqual(
+                        carId, RentalStatus.ACTIVE, endDate, startDate)
+                : rentalRepository.existsByCarIdAndStatusAndStartDateLessThanEqualAndEndDateGreaterThanEqualAndIdNot(
+                        carId, RentalStatus.ACTIVE, endDate, startDate, excludeRentalId);
     }
 
     private Rental getRental(Long id) {

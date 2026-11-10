@@ -63,8 +63,9 @@
                        th:text="#{index.loginToRent}">Войдите, чтобы арендовать</a>
                 </div>
                 <div class="card-footer bg-transparent">
-                    <span class="badge text-bg-success"
-                          th:text="#{${'car.status.' + car.status.name()}}">Свободна</span>
+                    <span class="badge"
+                          th:classappend="${busyCarIds.contains(car.id)} ? 'text-bg-danger' : 'text-bg-success'"
+                          th:text="${busyCarIds.contains(car.id)} ? #{car.status.RENTED} : #{car.status.AVAILABLE}">Свободна</span>
                 </div>
             </div>
         </div>

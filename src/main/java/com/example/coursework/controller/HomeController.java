@@ -20,6 +20,7 @@ public class HomeController {
     public String index(Model model) {
         model.addAttribute("availableCars", carService.findByStatus(CarStatus.AVAILABLE));
         model.addAttribute("totalCars", carService.count());
+        model.addAttribute("busyCarIds", carService.busyCarIdsToday());
         return "index";
     }
 
