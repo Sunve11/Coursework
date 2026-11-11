@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="exterior-2">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1e293b"/>
+      <stop offset="1" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="260" rx="14" fill="url(#g)"/>
+  <g fill="#ffffff" opacity="0.10">
+    <circle cx="330" cy="38" r="72"/>
+    <circle cx="58" cy="232" r="52"/>
+  </g>
+  <g opacity="0.95"><path d="M90 170 C90 130 130 108 200 108 C270 108 310 130 310 170 L310 182 C310 188 304 192 296 192 L104 192 C96 192 90 186 90 178 Z" fill="#e8eaf0"/><rect x="104" y="140" width="60" height="22" rx="11" fill="#f87171"/><rect x="236" y="140" width="60" height="22" rx="11" fill="#f87171"/><rect x="180" y="118" width="40" height="30" rx="8" fill="#1f2937" opacity="0.4"/><circle cx="130" cy="196" r="16" fill="#111827"/><circle cx="270" cy="196" r="16" fill="#111827"/></g>
+  <text x="26" y="236" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700" fill="#ffffff">ВИД СЗАДИ</text>
+</svg>

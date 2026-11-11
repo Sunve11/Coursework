@@ -47,9 +47,12 @@ public class CarDto {
     @Digits(integer = 8, fraction = 2, message = "{car.price.digits}")
     private BigDecimal pricePerDay;
 
-    /** Ссылка на фото, например /img/cars/toyota-camry.svg (необязательно). */
+    /** Ссылка на главное фото, например /img/cars/toyota-camry.svg (необязательно). */
     @Size(max = 255, message = "{car.photo.size}")
     private String photoUrl;
+
+    /** Дополнительные фото для галереи — по одному URL на строку. */
+    private String extraPhotoUrls;
 
     /** Объём двигателя, литры. */
     @NotNull(message = "{car.volume.notNull}")

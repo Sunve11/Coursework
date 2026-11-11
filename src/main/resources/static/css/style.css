@@ -35,3 +35,9 @@ main {
     height: auto;
     display: block;
 }
+
+/* Слайды галереи на странице аренды */
+.car-slide {
+    height: 340px;
+    object-fit: cover;
+}

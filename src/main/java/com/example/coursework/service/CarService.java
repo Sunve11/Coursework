@@ -4,6 +4,7 @@ import com.example.coursework.dto.CarDto;
 import com.example.coursework.exception.BusinessRuleException;
 import com.example.coursework.exception.NotFoundException;
 import com.example.coursework.model.Car;
+import com.example.coursework.model.CarPhoto;
 import com.example.coursework.model.CarStatus;
 import com.example.coursework.repository.CarRepository;
 import com.example.coursework.repository.RentalRepository;
@@ -71,7 +72,7 @@ public class CarService {
         if (carRepository.existsByLicensePlateIgnoreCase(plate)) {
             throw new BusinessRuleException(messages.get("biz.plate.duplicate"));
         }
-        Car car = carRepository.save(Car.builder()
+        Car car = Car.builder()
                 .brand(dto.getBrand().trim())
                 .model(dto.getModel().trim())
                 .licensePlate(plate)
@@ -82,7 +83,9 @@ public class CarService {
                 .driveType(dto.getDriveType())
                 .transmission(dto.getTransmission())
                 .fuelType(dto.getFuelType())
-                .build());
+                .build();
+        applyGallery(car, dto.getExtraPhotoUrls());
+        car = carRepository.save(car);
         log.info("Added car {} {}", car.getBrand(), car.getModel());
         return car;
     }
@@ -103,6 +106,7 @@ public class CarService {
         car.setDriveType(dto.getDriveType());
         car.setTransmission(dto.getTransmission());
         car.setFuelType(dto.getFuelType());
+        applyGallery(car, dto.getExtraPhotoUrls());
         return car;
     }
 
@@ -138,9 +142,29 @@ public class CarService {
             car.setDriveType(dto.getDriveType());
             car.setTransmission(dto.getTransmission());
             car.setFuelType(dto.getFuelType());
+            applyGallery(car, dto.getExtraPhotoUrls());
             return;
         }
         create(dto);
+    }
+
+    /** Перестраивает галерею дополнительных фото из текста (URL на каждой строке). */
+    private void applyGallery(Car car, String extraPhotoUrls) {
+        car.getPhotos().clear();
+        if (extraPhotoUrls == null || extraPhotoUrls.isBlank()) {
+            return;
+        }
+        int position = 0;
+        for (String line : extraPhotoUrls.split("\\r?\\n")) {
+            String url = line.trim();
+            if (!url.isBlank()) {
+                car.getPhotos().add(CarPhoto.builder()
+                        .car(car)
+                        .url(url)
+                        .position(position++)
+                        .build());
+            }
+        }
     }
 
     private String normalizePlate(String plate) {

@@ -4,6 +4,7 @@ import com.example.coursework.dto.CarDto;
 import com.example.coursework.dto.RepairRequestDto;
 import com.example.coursework.exception.BusinessRuleException;
 import com.example.coursework.model.Car;
+import com.example.coursework.model.CarPhoto;
 import com.example.coursework.model.CarStatus;
 import com.example.coursework.service.CarService;
 import com.example.coursework.service.RentalService;
@@ -18,6 +19,8 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+
+import java.util.stream.Collectors;
 
 /**
  * Панель менеджера: управление автопарком, подтверждение и закрытие
@@ -99,6 +102,9 @@ public class ManagerController {
         dto.setDriveType(car.getDriveType());
         dto.setTransmission(car.getTransmission());
         dto.setFuelType(car.getFuelType());
+        dto.setExtraPhotoUrls(car.getPhotos().stream()
+                .map(CarPhoto::getUrl)
+                .collect(Collectors.joining("\n")));
         return dto;
     }
 

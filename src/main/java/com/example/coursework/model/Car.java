@@ -1,5 +1,6 @@
 package com.example.coursework.model;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -7,6 +8,8 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import lombok.AllArgsConstructor;
@@ -16,6 +19,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Автомобиль автопарка. Госномер уникален на уровне БД.
@@ -54,7 +59,7 @@ public class Car {
     @Builder.Default
     private CarStatus status = CarStatus.AVAILABLE;
 
-    /** Ссылка на фото автомобиля, например /img/cars/toyota-camry.svg. */
+    /** Главное фото (показывается в каталоге и на главной странице). */
     @Column(name = "photo_url", length = 255)
     private String photoUrl;
 
@@ -76,4 +81,10 @@ public class Car {
     @Enumerated(EnumType.STRING)
     @Column(name = "fuel_type", length = 15)
     private FuelType fuelType;
+
+    /** Дополнительные фотографии для галереи на странице аренды. */
+    @OneToMany(mappedBy = "car", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("position ASC")
+    @Builder.Default
+    private List<CarPhoto> photos = new ArrayList<>();
 }

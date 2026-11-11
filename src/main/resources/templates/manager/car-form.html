@@ -88,13 +88,19 @@
                             </div>
                         </div>
                         <div class="mb-4">
-                            <label for="photoUrl" class="form-label" th:text="#{car.form.photo}">Ссылка на фото</label>
+                            <label for="photoUrl" class="form-label" th:text="#{car.form.photo}">Ссылка на главное фото</label>
                             <input type="text" th:field="*{photoUrl}" id="photoUrl" class="form-control"
                                    placeholder="/img/cars/toyota-camry.svg"
                                    th:classappend="${#fields.hasErrors('photoUrl')} ? 'is-invalid'">
                             <div class="invalid-feedback" th:if="${#fields.hasErrors('photoUrl')}"
                                  th:errors="*{photoUrl}">Ошибка</div>
                             <div class="form-text" th:text="#{car.form.photoHint}">Например: /img/cars/…</div>
+                        </div>
+                        <div class="mb-4">
+                            <label for="extraPhotoUrls" class="form-label" th:text="#{car.form.gallery}">Дополнительные фото</label>
+                            <textarea th:field="*{extraPhotoUrls}" id="extraPhotoUrls" class="form-control"
+                                      rows="3" placeholder="/img/cars/interior-1.svg"></textarea>
+                            <div class="form-text" th:text="#{car.form.galleryHint}">Салон и экстерьер…</div>
                         </div>
                         <button type="submit" class="btn btn-primary" th:text="#{action.save}">Сохранить</button>
                         <a th:href="@{/manager/cars}" class="btn btn-link" th:text="#{action.cancel}">Отмена</a>
