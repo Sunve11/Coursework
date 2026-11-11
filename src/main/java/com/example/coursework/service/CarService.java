@@ -8,7 +8,6 @@ import com.example.coursework.model.CarPhoto;
 import com.example.coursework.model.CarStatus;
 import com.example.coursework.repository.CarRepository;
 import com.example.coursework.repository.RentalRepository;
-import com.example.coursework.repository.RepairRequestRepository;
 import com.example.coursework.util.Messages;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -21,7 +20,7 @@ import java.util.Optional;
 
 /**
  * Управление автопарком: CRUD автомобилей, поиск, защита от удаления
- * записей, на которые ссылаются аренды или заявки на ремонт.
+ * записей, на которые ссылаются аренды.
  */
 @Slf4j
 @Service
@@ -30,7 +29,6 @@ public class CarService {
 
     private final CarRepository carRepository;
     private final RentalRepository rentalRepository;
-    private final RepairRequestRepository repairRequestRepository;
     private final Messages messages;
 
     public List<Car> findAll() {
@@ -115,9 +113,6 @@ public class CarService {
         Car car = findById(id);
         if (rentalRepository.existsByCarId(id)) {
             throw new BusinessRuleException(messages.get("biz.car.hasRentals"));
-        }
-        if (repairRequestRepository.existsByCarId(id)) {
-            throw new BusinessRuleException(messages.get("biz.car.hasRepairs"));
         }
         carRepository.delete(car);
         log.info("Deleted car {} ({})", car.getBrand() + " " + car.getModel(), car.getLicensePlate());

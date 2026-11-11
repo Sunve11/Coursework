@@ -13,8 +13,7 @@ import lombok.RequiredArgsConstructor;
 public enum CarStatus {
 
     AVAILABLE("success"),
-    RENTED("danger"),
-    IN_REPAIR("warning");
+    RENTED("danger");
 
     /** Имя цвета Bootstrap 5 для бейджа статуса. */
     private final String cssClass;

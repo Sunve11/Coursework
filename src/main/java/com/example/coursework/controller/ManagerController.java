@@ -1,14 +1,11 @@
 package com.example.coursework.controller;
 
 import com.example.coursework.dto.CarDto;
-import com.example.coursework.dto.RepairRequestDto;
 import com.example.coursework.exception.BusinessRuleException;
 import com.example.coursework.model.Car;
 import com.example.coursework.model.CarPhoto;
-import com.example.coursework.model.CarStatus;
 import com.example.coursework.service.CarService;
 import com.example.coursework.service.RentalService;
-import com.example.coursework.service.RepairRequestService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
@@ -23,8 +20,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import java.util.stream.Collectors;
 
 /**
- * Панель менеджера: управление автопарком, подтверждение и закрытие
- * аренд, заявки на ремонт. Доступ ограничен в SecurityConfig (/manager/**).
+ * Панель менеджера: управление автопарком и подтверждение аренд.
+ * Доступ ограничен в SecurityConfig (/manager/**).
  */
 @Controller
 @RequestMapping("/manager")
@@ -33,7 +30,6 @@ public class ManagerController {
 
     private final CarService carService;
     private final RentalService rentalService;
-    private final RepairRequestService repairRequestService;
 
     // ---------- Автопарк ----------
 
@@ -133,39 +129,5 @@ public class ManagerController {
     public String cancelRental(@PathVariable Long id) {
         rentalService.cancelByManager(id);
         return "redirect:/manager/rentals";
-    }
-
-    // ---------- Ремонт ----------
-
-    @GetMapping("/repairs")
-    public String repairs(Model model) {
-        model.addAttribute("repairRequests", repairRequestService.findAll());
-        model.addAttribute("repairRequestDto", new RepairRequestDto());
-        model.addAttribute("cars", carService.findByStatusIn(CarStatus.AVAILABLE, CarStatus.IN_REPAIR));
-        return "manager/repairs";
-    }
-
-    @PostMapping("/repairs")
-    public String createRepair(@Valid @ModelAttribute("repairRequestDto") RepairRequestDto dto,
-                               BindingResult result, Model model) {
-        if (result.hasErrors()) {
-            model.addAttribute("repairRequests", repairRequestService.findAll());
-            model.addAttribute("cars", carService.findByStatusIn(CarStatus.AVAILABLE, CarStatus.IN_REPAIR));
-            return "manager/repairs";
-        }
-        repairRequestService.create(dto);
-        return "redirect:/manager/repairs?created=true";
-    }
-
-    @PostMapping("/repairs/{id}/start")
-    public String startRepair(@PathVariable Long id) {
-        repairRequestService.start(id);
-        return "redirect:/manager/repairs";
-    }
-
-    @PostMapping("/repairs/{id}/done")
-    public String doneRepair(@PathVariable Long id) {
-        repairRequestService.done(id);
-        return "redirect:/manager/repairs";
     }
 }
