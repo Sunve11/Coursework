@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head th:replace="~{fragments/header :: head('Личный кабинет')}"></head>
+<body>
+<nav th:replace="~{fragments/header :: navbar}"></nav>
+
+<main class="container py-4">
+    <h1 class="h3 mb-4" th:text="#{profile.title}">Личный кабинет</h1>
+
+    <div th:if="${flash['emailSaved']}" class="alert alert-success" th:text="#{profile.email.saved}">Email обновлён</div>
+    <div th:if="${flash['passwordSaved']}" class="alert alert-success" th:text="#{profile.password.saved}">Пароль изменён</div>
+
+    <div class="row g-3 mb-4">
+        <!-- Профиль -->
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h5 mb-3" th:text="#{profile.card}">Профиль</h2>
+                    <p class="mb-1">
+                        <span th:text="#{profile.username}">Имя пользователя</span>:
+                        <b th:text="${user.username}">client</b>
+                    </p>
+                    <p class="mb-1">
+                        <span th:text="#{profile.email}">Email</span>:
+                        <b th:text="${user.email} ?: '—'">client@carrent.com</b>
+                    </p>
+                    <p class="mb-1">
+                        <span th:text="#{profile.role}">Роль</span>:
+                        <span class="badge text-bg-dark" th:text="#{${'role.' + user.role.name()}}">Клиент</span>
+                    </p>
+                    <p class="mb-0 text-muted small" th:if="${user.createdAt != null}">
+                        <span th:text="#{profile.memberSince}">Дата регистрации</span>:
+                        <span th:text="${#temporals.format(user.createdAt, 'dd.MM.yyyy')}">01.11.2026</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+        <!-- Статистика аренд -->
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h5 mb-3" th:text="#{profile.stats.title}">Статистика аренд</h2>
+                    <div class="d-flex justify-content-between mb-1">
+                        <span th:text="#{profile.stats.rentals}">Аренд всего</span>
+                        <b th:text="${totalRentals}">0</b>
+                    </div>
+                    <div class="d-flex justify-content-between mb-1">
+                        <span th:text="#{profile.stats.active}">Активных аренд</span>
+                        <b th:text="${activeRentals}">0</b>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span th:text="#{profile.stats.spent}">Потрачено</span>
+                        <b th:text="'$' + ${#numbers.formatDecimal(spentTotal, 1, 0)}">$0</b>
+                    </div>
+                    <a th:href="@{/my-rentals}" class="btn btn-sm btn-outline-primary mt-3"
+                       th:text="#{myrentals.title}">Мои аренды</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <!-- Смена email -->
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h5 mb-3" th:text="#{profile.email.title}">Изменить email</h2>
+                    <form th:action="@{/profile/email}" th:object="${emailUpdateDto}" method="post" novalidate>
+                        <div class="mb-3">
+                            <label for="email" class="form-label" th:text="#{profile.email}">Email</label>
+                            <input type="email" th:field="*{email}" id="email" class="form-control"
+                                   th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'"
+                                   placeholder="ivan@example.com" autocomplete="email">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}"
+                                 th:errors="*{email}">Ошибка</div>
+                        </div>
+                        <button type="submit" class="btn btn-primary" th:text="#{profile.email.button}">Сохранить email</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <!-- Смена пароля -->
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h5 mb-3" th:text="#{profile.password.title}">Сменить пароль</h2>
+                    <form th:action="@{/profile/password}" th:object="${passwordChangeDto}" method="post" novalidate>
+                        <div class="mb-3">
+                            <label for="oldPassword" class="form-label" th:text="#{profile.oldPassword}">Текущий пароль</label>
+                            <input type="password" th:field="*{oldPassword}" id="oldPassword" class="form-control"
+                                   th:classappend="${#fields.hasErrors('oldPassword')} ? 'is-invalid'"
+                                   autocomplete="current-password">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('oldPassword')}"
+                                 th:errors="*{oldPassword}">Ошибка</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="newPassword" class="form-label" th:text="#{profile.newPassword}">Новый пароль</label>
+                            <input type="password" th:field="*{newPassword}" id="newPassword" class="form-control"
+                                   th:classappend="${#fields.hasErrors('newPassword')} ? 'is-invalid'"
+                                   autocomplete="new-password">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('newPassword')}"
+                                 th:errors="*{newPassword}">Ошибка</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="confirmPassword" class="form-label" th:text="#{profile.confirm}">Повторите новый пароль</label>
+                            <input type="password" th:field="*{confirmPassword}" id="confirmPassword" class="form-control"
+                                   th:classappend="${#fields.hasErrors('confirmPassword')} ? 'is-invalid'"
+                                   autocomplete="new-password">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('confirmPassword')}"
+                                 th:errors="*{confirmPassword}">Ошибка</div>
+                        </div>
+                        <button type="submit" class="btn btn-primary" th:text="#{profile.password.button}">Сменить пароль</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/header :: footer}"></footer>
+<script th:replace="~{fragments/header :: scripts}"></script>
+</body>
+</html>

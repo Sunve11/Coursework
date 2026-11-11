@@ -14,6 +14,9 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.CreationTimestamp;
+
+import java.time.LocalDate;
 
 import java.math.BigDecimal;
 
@@ -62,4 +65,12 @@ public class User {
      */
     @Column(name = "enabled")
     private Boolean enabled;
+
+    /**
+     * Дата регистрации. Для записей, созданных до появления поля,
+     * в базе будет NULL — интерфейс показывает прочерк.
+     */
+    @CreationTimestamp
+    @Column(name = "created_at", updatable = false)
+    private LocalDate createdAt;
 }

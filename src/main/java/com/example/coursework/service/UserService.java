@@ -115,6 +115,31 @@ public class UserService implements UserDetailsService {
         });
     }
 
+    /** Смена email в личном кабинете: уникальность, исключая саму учётную запись. */
+    @Transactional
+    public void updateEmail(Long userId, String newEmail) {
+        User user = getUser(userId);
+        String normalized = normalizeEmail(newEmail);
+        userRepository.findByEmail(normalized)
+                .filter(other -> !other.getId().equals(userId))
+                .ifPresent(other -> {
+                    throw new BusinessRuleException(messages.get("biz.email.taken"));
+                });
+        user.setEmail(normalized);
+        log.info("Email of user '{}' changed to {}", user.getUsername(), normalized);
+    }
+
+    /** Смена пароля в личном кабинете с проверкой текущего пароля. */
+    @Transactional
+    public void changePassword(Long userId, String oldRaw, String newRaw) {
+        User user = getUser(userId);
+        if (!passwordEncoder.matches(oldRaw, user.getPassword())) {
+            throw new BusinessRuleException(messages.get("biz.password.oldWrong"));
+        }
+        user.setPassword(passwordEncoder.encode(newRaw));
+        log.info("Password changed for user '{}'", user.getUsername());
+    }
+
     public List<User> findAll() {
         return userRepository.findAll();
     }

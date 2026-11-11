@@ -25,6 +25,9 @@
                 <li class="nav-item" sec:authorize="hasAnyRole('CLIENT','ADMIN')">
                     <a class="nav-link" th:href="@{/my-rentals}" th:text="#{nav.myRentals}">Мои аренды</a>
                 </li>
+                <li class="nav-item" sec:authorize="hasRole('CLIENT')">
+                    <a class="nav-link" th:href="@{/profile}" th:text="#{nav.profile}">Личный кабинет</a>
+                </li>
                 <li class="nav-item" sec:authorize="hasAnyRole('MANAGER','ADMIN')">
                     <a class="nav-link" th:href="@{/manager/cars}" th:text="#{nav.managerCars}">Автопарк (управление)</a>
                 </li>
