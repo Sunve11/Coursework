@@ -120,16 +120,18 @@ public class CarService {
     }
 
     /**
-     * Наполнение демо-данных: если автомобиль с таким госномером уже есть,
-     * обновляются цена и фото, иначе создаётся новая запись. Метод
-     * идемпотентный — можно вызывать при каждом старте.
+     * Наполнение демо-данных: машина ищется по марке и модели (позволяет
+     * переносить демо-автопарк на новые форматы номеров без потери id и
+     * связанных аренд); если найдена — обновляются номер, цена, фото и
+     * характеристики, иначе создаётся новая запись.
      */
     @Transactional
     public void upsertDemoCar(CarDto dto) {
-        String plate = normalizePlate(dto.getLicensePlate());
-        Optional<Car> existing = carRepository.findByLicensePlateIgnoreCase(plate);
+        Optional<Car> existing = carRepository.findByBrandAndModelIgnoreCase(
+                dto.getBrand(), dto.getModel());
         if (existing.isPresent()) {
             Car car = existing.get();
+            car.setLicensePlate(normalizePlate(dto.getLicensePlate()));
             car.setPricePerDay(dto.getPricePerDay());
             car.setPhotoUrl(dto.getPhotoUrl());
             car.setEngineVolume(dto.getEngineVolume());
@@ -142,6 +144,6 @@ public class CarService {
     }
 
     private String normalizePlate(String plate) {
-        return plate.trim().toUpperCase();
+        return plate.trim().toUpperCase().replaceAll("\\s+", " ");
     }
 }

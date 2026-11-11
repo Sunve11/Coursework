@@ -1,7 +1,5 @@
 package com.example.coursework.model;
 
-import com.example.coursework.model.DriveType;
-import com.example.coursework.model.Transmission;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -43,7 +41,7 @@ public class Car {
     @Column(nullable = false, length = 50)
     private String model;
 
-    /** Государственный регистрационный номер, формат А123ВС77. */
+    /** Государственный регистрационный номер, белорусский формат 5767 KM-4. */
     @Column(name = "license_plate", nullable = false, length = 15)
     private String licensePlate;
 
@@ -56,7 +54,7 @@ public class Car {
     @Builder.Default
     private CarStatus status = CarStatus.AVAILABLE;
 
-    /** Путь к фотографии автомобиля, например /img/cars/toyota-camry.svg. */
+    /** Ссылка на фото автомобиля, например /img/cars/toyota-camry.svg. */
     @Column(name = "photo_url", length = 255)
     private String photoUrl;
 

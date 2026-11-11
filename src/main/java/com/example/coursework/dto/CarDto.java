@@ -33,12 +33,11 @@ public class CarDto {
     private String model;
 
     /**
-     * Российский госномер: буква, три цифры, две буквы, код региона из 2-3 цифр.
-     * Разрешены буквы кириллического алфавита, используемые на номерах,
-     * и их латинские аналоги (для ввода с латинской раскладки).
+     * Белорусский госномер: 4 цифры, пробел, 2 буквы, дефис и код региона 1–7.
+     * Пример: 5767 KM-4.
      */
     @NotBlank(message = "{car.plate.notBlank}")
-    @Pattern(regexp = "[АВЕКМНОРСТУХABEKMHOPCTYX]\\d{3}[АВЕКМНОРСТУХABEKMHOPCTYX]{2}\\d{2,3}",
+    @Pattern(regexp = "\\d{4} [ABEIKMHOPCTX]{2}-[1-7]",
             flags = Pattern.Flag.CASE_INSENSITIVE,
             message = "{car.plate.pattern}")
     private String licensePlate;

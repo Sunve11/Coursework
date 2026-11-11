@@ -22,7 +22,8 @@ public interface CarRepository extends JpaRepository<Car, Long> {
 
     boolean existsByLicensePlateIgnoreCaseAndIdNot(String licensePlate, Long id);
 
-    Optional<Car> findByLicensePlateIgnoreCase(String licensePlate);
+    /** Поиск демо-машины по марке и модели (миграция номеров без потери id). */
+    Optional<Car> findByBrandAndModelIgnoreCase(String brand, String model);
 
     /**
      * Поиск по марке, модели или госномеру без учёта регистра.
