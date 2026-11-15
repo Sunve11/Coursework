@@ -47,7 +47,9 @@
                         <span class="fw-semibold" th:text="${car.licensePlate}">А123ВС77</span>
                     </p>
                     <p class="text-muted small mb-2" th:if="${car.engineVolume != null}">
-                        <span th:text="${car.engineVolume} + ' ' + #{car.volume.unit}">2.5 л</span>
+                        <span th:text="${car.releaseYear}">2022</span>
+                        · <span th:text="${car.trimLevel}">Comfort</span>
+                        · <span th:text="${car.engineVolume} + ' ' + #{car.volume.unit}">2.5 л</span>
                         · <span th:text="#{${'car.trans.' + car.transmission.name()}}">Автомат</span>
                         · <span th:text="#{${'car.drive.' + car.driveType.name()}}">Передний</span>
                         · <span th:text="#{${'car.fuel.' + car.fuelType.name()}}">Бензин</span>

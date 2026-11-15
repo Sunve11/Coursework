@@ -86,6 +86,8 @@ public class CarService {
         Car car = Car.builder()
                 .brand(dto.getBrand().trim())
                 .model(dto.getModel().trim())
+                .releaseYear(dto.getYear())
+                .trimLevel(dto.getTrim())
                 .licensePlate(plate)
                 .pricePerDay(dto.getPricePerDay())
                 .status(CarStatus.AVAILABLE)
@@ -110,6 +112,8 @@ public class CarService {
         }
         car.setBrand(dto.getBrand().trim());
         car.setModel(dto.getModel().trim());
+        car.setReleaseYear(dto.getYear());
+        car.setTrimLevel(dto.getTrim());
         car.setLicensePlate(plate);
         car.setPricePerDay(dto.getPricePerDay());
         car.setPhotoUrl(dto.getPhotoUrl());
@@ -144,6 +148,8 @@ public class CarService {
         if (existing.isPresent()) {
             Car car = existing.get();
             car.setLicensePlate(normalizePlate(dto.getLicensePlate()));
+            car.setReleaseYear(dto.getYear());
+            car.setTrimLevel(dto.getTrim());
             car.setPricePerDay(dto.getPricePerDay());
             car.setPhotoUrl(dto.getPhotoUrl());
             car.setEngineVolume(dto.getEngineVolume());

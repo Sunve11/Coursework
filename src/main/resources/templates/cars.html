@@ -22,6 +22,8 @@
                 <tr>
                     <th th:text="#{table.photo}">Фото</th>
                     <th th:text="#{table.car}">Марка и модель</th>
+                    <th th:text="#{table.year}">Год</th>
+                    <th th:text="#{table.trim}">Комплектация</th>
                     <th th:text="#{table.plate}">Госномер</th>
                     <th th:text="#{car.engine}">Двигатель</th>
                     <th th:text="#{car.transmission}">Коробка</th>
@@ -40,6 +42,8 @@
                              th:alt="${car.brand} + ' ' + ${car.model}">
                     </td>
                     <td class="fw-semibold" th:text="${car.brand} + ' ' + ${car.model}">Toyota Camry</td>
+                    <td th:text="${car.releaseYear}">2022</td>
+                    <td th:text="${car.trimLevel} ?: '—'">Comfort</td>
                     <td th:text="${car.licensePlate}">А123ВС77</td>
                     <td th:if="${car.engineVolume != null}"
                         th:text="${car.engineVolume} + ' ' + #{car.volume.unit}">2.5 л</td>
@@ -62,7 +66,7 @@
                     </td>
                 </tr>
                 <tr th:if="${#lists.isEmpty(cars)}">
-                    <td colspan="10" class="text-center text-muted py-4" th:text="#{empty.cars}">Автомобили не найдены</td>
+                    <td colspan="12" class="text-center text-muted py-4" th:text="#{empty.cars}">Автомобили не найдены</td>
                 </tr>
                 </tbody>
             </table>

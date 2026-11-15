@@ -6,6 +6,8 @@ import com.example.coursework.model.Transmission;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -31,6 +33,17 @@ public class CarDto {
     @NotBlank(message = "{car.model.notBlank}")
     @Size(max = 50, message = "{car.model.size}")
     private String model;
+
+    /** Год выпуска. */
+    @NotNull(message = "{car.year.notNull}")
+    @Min(value = 1980, message = "{car.year.range}")
+    @Max(value = 2030, message = "{car.year.range}")
+    private Integer year;
+
+    /** Комплектация. */
+    @NotBlank(message = "{car.trim.notBlank}")
+    @Size(max = 50, message = "{car.trim.size}")
+    private String trim;
 
     /**
      * Белорусский госномер: 4 цифры, пробел, 2 буквы, дефис и код региона 1–7.

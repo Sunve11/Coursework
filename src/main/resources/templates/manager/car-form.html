@@ -30,6 +30,23 @@
                             <div class="invalid-feedback" th:if="${#fields.hasErrors('model')}"
                                  th:errors="*{model}">Ошибка</div>
                         </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="year" class="form-label" th:text="#{car.form.year}">Год выпуска *</label>
+                                <input type="number" th:field="*{year}" id="year" class="form-control"
+                                       min="1980" max="2030" placeholder="2022"
+                                       th:classappend="${#fields.hasErrors('year')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('year')}"
+                                     th:errors="*{year}">Ошибка</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="trim" class="form-label" th:text="#{car.form.trim}">Комплектация *</label>
+                                <input type="text" th:field="*{trim}" id="trim" class="form-control" placeholder="Comfort"
+                                       th:classappend="${#fields.hasErrors('trim')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('trim')}"
+                                     th:errors="*{trim}">Ошибка</div>
+                            </div>
+                        </div>
                         <div class="mb-3">
                             <label for="licensePlate" class="form-label" th:text="#{car.form.plate}">Госномер *</label>
                             <input type="text" th:field="*{licensePlate}" id="licensePlate"

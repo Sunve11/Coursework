@@ -92,6 +92,8 @@ public class ManagerController {
         dto.setId(car.getId());
         dto.setBrand(car.getBrand());
         dto.setModel(car.getModel());
+        dto.setYear(car.getReleaseYear());
+        dto.setTrim(car.getTrimLevel());
         dto.setLicensePlate(car.getLicensePlate());
         dto.setPricePerDay(car.getPricePerDay());
         dto.setPhotoUrl(car.getPhotoUrl());

@@ -46,6 +46,14 @@ public class Car {
     @Column(nullable = false, length = 50)
     private String model;
 
+    /** Год выпуска. */
+    @Column(name = "release_year")
+    private Integer releaseYear;
+
+    /** Комплектация (например, Comfort или Luxe). */
+    @Column(name = "trim_level", length = 50)
+    private String trimLevel;
+
     /** Государственный регистрационный номер, белорусский формат 5767 KM-4. */
     @Column(name = "license_plate", nullable = false, length = 15)
     private String licensePlate;
