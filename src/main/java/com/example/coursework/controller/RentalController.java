@@ -5,6 +5,7 @@ import com.example.coursework.exception.BusinessRuleException;
 import com.example.coursework.model.Car;
 import com.example.coursework.service.CarService;
 import com.example.coursework.service.RentalService;
+import com.example.coursework.service.UserService;
 import com.example.coursework.util.Messages;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -27,6 +28,7 @@ public class RentalController {
 
     private final RentalService rentalService;
     private final CarService carService;
+    private final UserService userService;
     private final Messages messages;
 
     @GetMapping("/rentals/new")
@@ -62,6 +64,7 @@ public class RentalController {
     @GetMapping("/my-rentals")
     public String myRentals(Authentication authentication, Model model) {
         model.addAttribute("rentals", rentalService.findByClientUsername(authentication.getName()));
+        model.addAttribute("managerPhone", userService.getManagerPhone().orElse(null));
         return "my-rentals";
     }
 

@@ -2,6 +2,7 @@ package com.example.coursework.controller;
 
 import com.example.coursework.dto.EmailUpdateDto;
 import com.example.coursework.dto.PasswordChangeDto;
+import com.example.coursework.dto.PhoneUpdateDto;
 import com.example.coursework.exception.BusinessRuleException;
 import com.example.coursework.model.RentalStatus;
 import com.example.coursework.model.User;
@@ -78,6 +79,18 @@ public class ProfileController {
         return "redirect:/profile?passwordSaved=true";
     }
 
+    @PostMapping("/profile/phone")
+    public String updatePhone(@Valid @ModelAttribute("phoneUpdateDto") PhoneUpdateDto dto,
+                              BindingResult result, Authentication authentication, Model model) {
+        User user = userService.getByUsername(authentication.getName());
+        if (result.hasErrors()) {
+            fillProfileData(authentication, model);
+            return "profile";
+        }
+        userService.updatePhone(user.getId(), dto.getPhone());
+        return "redirect:/profile?phoneSaved=true";
+    }
+
     /** Профиль, статистика и ОБЕ формы (пустые, если не привязаны к POST) —
      * без этого второй формы на повторном рендере не хватит объекта, и
      * #fields.hasErrors в другой форме упадёт. */
@@ -89,11 +102,15 @@ public class ProfileController {
         model.addAttribute("activeRentals", rentalRepository.countByClientIdAndStatus(clientId, RentalStatus.ACTIVE));
         model.addAttribute("spentTotal", rentalRepository.sumSpentByClient(clientId,
                 List.of(RentalStatus.ACTIVE, RentalStatus.COMPLETED)));
+        model.addAttribute("managerPhone", userService.getManagerPhone().orElse(null));
         if (!model.containsAttribute("emailUpdateDto")) {
             model.addAttribute("emailUpdateDto", new EmailUpdateDto());
         }
         if (!model.containsAttribute("passwordChangeDto")) {
             model.addAttribute("passwordChangeDto", new PasswordChangeDto());
+        }
+        if (!model.containsAttribute("phoneUpdateDto")) {
+            model.addAttribute("phoneUpdateDto", new PhoneUpdateDto());
         }
     }
 }

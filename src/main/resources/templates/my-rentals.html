@@ -12,6 +12,11 @@
 
     <div th:if="${flash['created']}" class="alert alert-success" th:text="#{rental.created}">Заявка оформлена</div>
     <div th:if="${flash['cancelled']}" class="alert alert-info" th:text="#{rental.cancelled}">Заявка отменена</div>
+    <!-- Контакт менеджера: по нему согласуют заявку -->
+    <div class="alert alert-info" th:if="${managerPhone != null}">
+        <span th:text="#{myrentals.managerHint}">По вопросам подтверждения заявки звоните менеджеру</span>:
+        <b th:text="${managerPhone}">+375 (29) 000-00-00</b>
+    </div>
 
     <div class="card">
         <div class="table-responsive">

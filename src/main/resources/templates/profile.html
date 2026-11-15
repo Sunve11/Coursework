@@ -9,6 +9,14 @@
 
     <div th:if="${flash['emailSaved']}" class="alert alert-success" th:text="#{profile.email.saved}">Email обновлён</div>
     <div th:if="${flash['passwordSaved']}" class="alert alert-success" th:text="#{profile.password.saved}">Пароль изменён</div>
+    <div th:if="${flash['phoneSaved']}" class="alert alert-success" th:text="#{profile.phone.saved}">Телефон обновлён</div>
+
+    <!-- Контакт менеджера для клиентов: по нему согласуют заявку -->
+    <div class="alert alert-info mb-4"
+         th:if="${user.role.name() == 'CLIENT' and managerPhone != null}">
+        <span th:text="#{profile.managerPhone.title}">Номер менеджера для подтверждения заявок</span>:
+        <b class="fs-5" th:text="${managerPhone}">+375 (29) 000-00-00</b>
+    </div>
 
     <div class="row g-3 mb-4">
         <!-- Профиль -->
@@ -23,6 +31,10 @@
                     <p class="mb-1">
                         <span th:text="#{profile.email}">Email</span>:
                         <b th:text="${user.email} ?: '—'">client@carrent.com</b>
+                    </p>
+                    <p class="mb-1">
+                        <span th:text="#{profile.phone}">Телефон</span>:
+                        <b th:text="${user.phone} ?: '—'">+375 (29) 000-00-00</b>
                     </p>
                     <p class="mb-1">
                         <span th:text="#{profile.role}">Роль</span>:
@@ -60,8 +72,28 @@
     </div>
 
     <div class="row g-3">
+        <!-- Контактный телефон -->
+        <div class="col-lg-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h5 mb-3" th:text="#{profile.phone.title}">Контактный телефон</h2>
+                    <form th:action="@{/profile/phone}" th:object="${phoneUpdateDto}" method="post" novalidate>
+                        <div class="mb-3">
+                            <label for="phone" class="form-label" th:text="#{profile.phone}">Телефон</label>
+                            <input type="text" th:field="*{phone}" id="phone" class="form-control"
+                                   placeholder="+375 (29) 123-45-67"
+                                   th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('phone')}"
+                                 th:errors="*{phone}">Ошибка</div>
+                            <div class="form-text" th:text="#{profile.phone.hint}">Формат: +375 (29) 123-45-67</div>
+                        </div>
+                        <button type="submit" class="btn btn-primary" th:text="#{profile.phone.button}">Сохранить телефон</button>
+                    </form>
+                </div>
+            </div>
+        </div>
         <!-- Смена email -->
-        <div class="col-lg-6">
+        <div class="col-lg-4">
             <div class="card h-100">
                 <div class="card-body">
                     <h2 class="h5 mb-3" th:text="#{profile.email.title}">Изменить email</h2>
@@ -80,7 +112,7 @@
             </div>
         </div>
         <!-- Смена пароля -->
-        <div class="col-lg-6">
+        <div class="col-lg-4">
             <div class="card h-100">
                 <div class="card-body">
                     <h2 class="h5 mb-3" th:text="#{profile.password.title}">Сменить пароль</h2>

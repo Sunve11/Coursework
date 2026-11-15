@@ -15,6 +15,7 @@
                 <tr>
                     <th th:text="#{table.id}">№</th>
                     <th th:text="#{table.client}">Клиент</th>
+                    <th th:text="#{table.phone}">Телефон клиента</th>
                     <th th:text="#{table.car}">Автомобиль</th>
                     <th th:text="#{table.period}">Период</th>
                     <th class="text-end" th:text="#{table.total}">Сумма</th>
@@ -25,6 +26,7 @@
                 <tr th:each="rental : ${pendingRentals}">
                     <td th:text="${rental.id}">1</td>
                     <td th:text="${rental.client.username}">client</td>
+                    <td th:text="${rental.client.phone} ?: '—'">+375 (29) 000-00-00</td>
                     <td th:text="${rental.car.brand} + ' ' + ${rental.car.model}
                         + ' (' + ${rental.car.licensePlate} + ')'">Toyota Camry</td>
                     <td>
@@ -46,7 +48,7 @@
                     </td>
                 </tr>
                 <tr th:if="${#lists.isEmpty(pendingRentals)}">
-                    <td colspan="6" class="text-center text-muted py-4" th:text="#{empty.pending}">Новых заявок нет</td>
+                    <td colspan="7" class="text-center text-muted py-4" th:text="#{empty.pending}">Новых заявок нет</td>
                 </tr>
                 </tbody>
             </table>
@@ -61,6 +63,7 @@
                 <tr>
                     <th th:text="#{table.id}">№</th>
                     <th th:text="#{table.client}">Клиент</th>
+                    <th th:text="#{table.phone}">Телефон клиента</th>
                     <th th:text="#{table.car}">Автомобиль</th>
                     <th th:text="#{table.period}">Период</th>
                     <th class="text-end" th:text="#{table.total}">Сумма</th>
@@ -72,6 +75,7 @@
                 <tr th:each="rental : ${rentals}">
                     <td th:text="${rental.id}">1</td>
                     <td th:text="${rental.client.username}">client</td>
+                    <td th:text="${rental.client.phone} ?: '—'">+375 (29) 000-00-00</td>
                     <td th:text="${rental.car.brand} + ' ' + ${rental.car.model}
                         + ' (' + ${rental.car.licensePlate} + ')'">Toyota Camry</td>
                     <td>
@@ -94,7 +98,7 @@
                     </td>
                 </tr>
                 <tr th:if="${#lists.isEmpty(rentals)}">
-                    <td colspan="7" class="text-center text-muted py-4" th:text="#{empty.rentalsAll}">Аренд пока нет</td>
+                    <td colspan="8" class="text-center text-muted py-4" th:text="#{empty.rentalsAll}">Аренд пока нет</td>
                 </tr>
                 </tbody>
             </table>

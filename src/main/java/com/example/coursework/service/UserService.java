@@ -19,6 +19,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Работа с пользователями: регистрация, смена роли, удаление,
@@ -138,6 +139,20 @@ public class UserService implements UserDetailsService {
         }
         user.setPassword(passwordEncoder.encode(newRaw));
         log.info("Password changed for user '{}'", user.getUsername());
+    }
+
+    /** Контактный телефон менеджера для клиентов (первый указанный). */
+    @Transactional(readOnly = true)
+    public Optional<String> getManagerPhone() {
+        return userRepository.findPhonesByRole(Role.MANAGER).stream().findFirst();
+    }
+
+    /** Смена контактного телефона в личном кабинете. */
+    @Transactional
+    public void updatePhone(Long userId, String phone) {
+        User user = getUser(userId);
+        user.setPhone(phone == null ? null : phone.trim());
+        log.info("Phone updated for user '{}': {}", user.getUsername(), user.getPhone());
     }
 
     public List<User> findAll() {

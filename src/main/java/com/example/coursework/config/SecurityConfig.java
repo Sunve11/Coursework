@@ -33,7 +33,7 @@ public class SecurityConfig {
                         .requestMatchers("/manager/**").hasAnyRole("MANAGER", "ADMIN")
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/rentals/**", "/my-rentals").hasAnyRole("CLIENT", "ADMIN")
-                        .requestMatchers("/profile/**").hasRole("CLIENT")
+                        .requestMatchers("/profile/**").hasAnyRole("CLIENT", "MANAGER", "ADMIN")
                         .anyRequest().authenticated())
                 .formLogin(form -> form
                         .loginPage("/login")
