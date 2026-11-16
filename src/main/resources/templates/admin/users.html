@@ -5,7 +5,15 @@
 <nav th:replace="~{fragments/header :: navbar}"></nav>
 
 <main class="container py-4">
-    <h1 class="h3 mb-4" th:text="#{admin.title}">Управление пользователями</h1>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <h1 class="h3 mb-0" th:text="#{admin.title}">Управление пользователями</h1>
+        <div class="btn-group">
+            <a class="btn btn-outline-secondary" th:href="@{/export/full-report.xlsx}"
+               th:text="#{export.full.excel}">Полный отчёт (Excel)</a>
+            <a class="btn btn-outline-secondary" th:href="@{/export/full-report.docx}"
+               th:text="#{export.full.word}">Полный отчёт (Word)</a>
+        </div>
+    </div>
 
     <div th:if="${flash['updated']}" class="alert alert-success" th:text="#{admin.roleChanged}">Роль изменена</div>
     <div th:if="${flash['deleted']}" class="alert alert-success" th:text="#{admin.deleted}">Пользователь удалён</div>

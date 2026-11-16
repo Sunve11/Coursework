@@ -7,7 +7,15 @@
 <main class="container py-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <h1 class="h3 mb-0" th:text="#{myrentals.title}">Мои аренды</h1>
-        <a class="btn btn-primary" th:href="@{/cars}" th:text="#{myrentals.new}">Новый заказ</a>
+        <div class="d-flex gap-2">
+            <div class="btn-group">
+                <a class="btn btn-outline-secondary" th:href="@{/export/my-rentals.xlsx}"
+                   th:text="#{export.excel}">Экспорт в Excel</a>
+                <a class="btn btn-outline-secondary" th:href="@{/export/my-rentals.docx}"
+                   th:text="#{export.word}">Экспорт в Word</a>
+            </div>
+            <a class="btn btn-primary" th:href="@{/cars}" th:text="#{myrentals.new}">Новый заказ</a>
+        </div>
     </div>
 
     <div th:if="${flash['created']}" class="alert alert-success" th:text="#{rental.created}">Заявка оформлена</div>
