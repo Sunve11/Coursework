@@ -1,0 +1,147 @@
+# Демо-сайт на сервере GitHub.
+#
+# Запуск — только вручную: вкладка Actions → «Демо-сайт» → Run workflow.
+# На сервере GitHub поднимаются база и приложение (тот же docker-compose.yml,
+# что и на компьютере), а туннель cloudflared открывает приложение в интернет
+# по адресу вида https://…trycloudflare.com — тот же способ, что
+# start-public.bat в ветке feature/public-tunnel. Сайт живёт столько минут,
+# сколько указано при запуске; база каждый раз создаётся заново.
+name: Демо-сайт
+
+on:
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: "Сколько минут держать сайт (15–180)"
+        required: true
+        default: "60"
+
+# workflow ничего не пишет в репозиторий
+permissions:
+  contents: read
+
+# Почта для писем подтверждения: логин и пароль — секреты репозитория
+# (Settings → Secrets and variables → Actions). Если секреты не заданы,
+# приложение работает в режиме без писем. Порт и защита — как в .env.example.
+env:
+  MAIL_USERNAME: ${{ secrets.MAIL_USERNAME }}
+  MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
+  MAIL_PORT: "465"
+  MAIL_SSL: "true"
+  MAIL_STARTTLS: "false"
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    # сборка образа (~5 минут) + удержание сайта до 180 минут
+    timeout-minutes: 200
+
+    steps:
+      - name: Получить код
+        uses: actions/checkout@v7
+
+      - name: Проверить время удержания
+        env:
+          MINUTES: ${{ inputs.minutes }}
+        run: |
+          [[ "$MINUTES" =~ ^[0-9]{1,3}$ ]] && [ "$MINUTES" -ge 15 ] && [ "$MINUTES" -le 180 ] || {
+            echo "::error::«Сколько минут держать сайт» — число от 15 до 180, получено: $MINUTES"
+            exit 1
+          }
+          echo "MINUTES=$MINUTES" >> "$GITHUB_ENV"
+
+      - name: База данных
+        run: docker compose up -d db
+
+      - name: Туннель cloudflared
+        run: |
+          curl -fsSL -o cloudflared https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64
+          chmod +x cloudflared
+          # Быстрый туннель (Quick Tunnel) без аккаунта Cloudflare. Адрес выдаётся
+          # при запуске и каждый раз новый; если Cloudflare его не выдал — ещё попытка.
+          url=""
+          for attempt in 1 2 3; do
+            echo "::group::Запуск туннеля — попытка $attempt"
+            nohup ./cloudflared tunnel --url http://localhost:8080 > "tunnel-$attempt.log" 2>&1 < /dev/null &
+            tunnel_pid=$!
+            for i in $(seq 1 30); do
+              url=$(grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' "tunnel-$attempt.log" | head -n 1 || true)
+              [ -n "$url" ] && break
+              kill -0 "$tunnel_pid" 2>/dev/null || break
+              sleep 2
+            done
+            if [ -n "$url" ]; then
+              echo "Адрес туннеля: $url"
+            else
+              echo "Адрес не получен. Лог cloudflared:"
+              cat "tunnel-$attempt.log"
+            fi
+            echo "::endgroup::"
+            [ -n "$url" ] && break
+            kill "$tunnel_pid" 2>/dev/null || true
+            sleep 3
+          done
+          [ -n "$url" ] || { echo "::error::Cloudflare не выдал адрес туннеля за 3 попытки"; exit 1; }
+          # С этого адреса приложение собирает ссылки в письмах (app.base-url)
+          echo "APP_BASE_URL=$url" >> "$GITHUB_ENV"
+
+      - name: Приложение
+        run: docker compose up -d --build app
+
+      - name: Проверка сайта
+        run: |
+          echo "Ожидание ответа приложения по адресу $APP_BASE_URL"
+          code=""
+          for i in $(seq 1 60); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$APP_BASE_URL/" || true)
+            [ "$code" = "200" ] && break
+            sleep 5
+          done
+          if [ "$code" != "200" ]; then
+            echo "::error::Сайт не ответил (последний код HTTP: ${code:-нет ответа})"
+            docker compose ps
+            docker compose logs --tail 100 app
+            exit 1
+          fi
+          echo "Сайт отвечает: HTTP $code"
+
+      - name: Адрес сайта
+        run: |
+          {
+            echo "## Демо-сайт поднят"
+            echo ""
+            echo "**Адрес:** $APP_BASE_URL"
+            echo ""
+            echo "Сайт живёт $MINUTES минут, затем задача завершится. Остановить раньше — кнопка **Cancel workflow**."
+            echo ""
+            echo "| Логин | Пароль | Роль |"
+            echo "|---|---|---|"
+            echo "| admin | admin123 | Администратор |"
+            echo "| manager | manager123 | Менеджер |"
+            echo "| client | client123 | Клиент |"
+            echo ""
+            echo "База создана заново при этом запуске — в ней только демо-данные."
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "Адрес сайта: $APP_BASE_URL"
+
+      - name: Удержание сайта
+        run: |
+          echo "Сайт доступен до $(date -u -d "+$MINUTES minutes" '+%H:%M') UTC"
+          end=$(( $(date +%s) + MINUTES * 60 ))
+          while [ "$(date +%s)" -lt "$end" ]; do
+            sleep 60
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$APP_BASE_URL/" || true)
+            if [ "$code" != "200" ]; then
+              echo "::warning::Сайт ответил кодом ${code:-нет ответа} — следующая проверка через минуту"
+            fi
+          done
+          echo "Время вышло — сайт останавливается"
+
+      - name: Логи при ошибке
+        if: failure()
+        run: |
+          docker compose ps
+          docker compose logs --tail 100 db app
+          for f in tunnel-*.log; do
+            [ -f "$f" ] && echo "--- $f" && cat "$f"
+          done
