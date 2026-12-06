@@ -54,7 +54,8 @@ localhost:5050; сервер БД регистрируется из `pgadmin-ser
 ### `.github/workflows/demo.yml`
 GitHub Actions: демонстрационный запуск на сервере GitHub. По кнопке Run workflow
 поднимаются база и приложение (тот же `docker-compose.yml`), а туннель cloudflared
-открывает сайт по адресу `https://…trycloudflare.com` на 15–180 минут.
+открывает сайт по адресу `https://…trycloudflare.com` на 15–180 минут;
+если Cloudflare не выдаёт адрес — запасной туннель Pinggy.
 ### `mvnw`, `mvnw.cmd`, `.mvn/wrapper/maven-wrapper.properties`
 Maven Wrapper: проект собирается фиксированной версией Maven без глобальной
 установки.

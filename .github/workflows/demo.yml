@@ -2,10 +2,11 @@
 #
 # Запуск — только вручную: вкладка Actions → «Демо-сайт» → Run workflow.
 # На сервере GitHub поднимаются база и приложение (тот же docker-compose.yml,
-# что и на компьютере), а туннель cloudflared открывает приложение в интернет
-# по адресу вида https://…trycloudflare.com — тот же способ, что
-# start-public.bat в ветке feature/public-tunnel. Сайт живёт столько минут,
-# сколько указано при запуске; база каждый раз создаётся заново.
+# что и на компьютере), а туннель открывает приложение в интернет по
+# временному публичному адресу. Основной туннель — cloudflared (адрес вида
+# https://…trycloudflare.com), тот же способ, что start-public.bat в ветке
+# feature/public-tunnel; если Cloudflare не выдаёт адрес — запасной Pinggy.
+# Сайт живёт столько минут, сколько указано при запуске; база каждый раз новая.
 name: Демо-сайт
 
 on:
@@ -33,8 +34,8 @@ env:
 jobs:
   demo:
     runs-on: ubuntu-latest
-    # сборка образа (~5 минут) + удержание сайта до 180 минут
-    timeout-minutes: 200
+    # туннель (до ~10 минут) + сборка образа (~5 минут) + удержание до 180 минут
+    timeout-minutes: 210
 
     steps:
       - name: Получить код
@@ -53,37 +54,87 @@ jobs:
       - name: База данных
         run: docker compose up -d db
 
-      - name: Туннель cloudflared
+      - name: Туннель
         run: |
-          curl -fsSL -o cloudflared https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64
-          chmod +x cloudflared
-          # Быстрый туннель (Quick Tunnel) без аккаунта Cloudflare. Адрес выдаётся
-          # при запуске и каждый раз новый; если Cloudflare его не выдал — ещё попытка.
-          url=""
-          for attempt in 1 2 3; do
-            echo "::group::Запуск туннеля — попытка $attempt"
-            nohup ./cloudflared tunnel --url http://localhost:8080 > "tunnel-$attempt.log" 2>&1 < /dev/null &
-            tunnel_pid=$!
+          # wait_tunnel: запустить туннель в фоне и дождаться адреса в его логе.
+          # Аргументы: файл лога, регулярное выражение адреса, команда запуска.
+          # Возвращает 0 и оставляет адрес в переменной url, иначе 1.
+          wait_tunnel() {
+            local log="$1" pattern="$2" pid
+            shift 2
+            nohup "$@" > "$log" 2>&1 < /dev/null &
+            pid=$!
             for i in $(seq 1 30); do
-              url=$(grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' "tunnel-$attempt.log" | head -n 1 || true)
-              [ -n "$url" ] && break
-              kill -0 "$tunnel_pid" 2>/dev/null || break
+              url=$(grep -o -E "$pattern" "$log" | head -n 1 || true)
+              [ -n "$url" ] && return 0
+              kill -0 "$pid" 2>/dev/null || return 1
               sleep 2
             done
-            if [ -n "$url" ]; then
+            kill "$pid" 2>/dev/null || true
+            return 1
+          }
+          # Причина отказа — одной строкой в Annotations запуска, без поиска по журналу
+          why() {
+            local text
+            text=$(tail -n 6 "$1" | tr -d '\r' | tr '\n' ' ' | tr -s ' ' | cut -c1-700)
+            echo "::error title=Туннель::${text:-$2 не написал ничего}"
+          }
+
+          # ---------- Основной: Cloudflare (Quick Tunnel, без аккаунта) ----------
+          curl -fsSL -o cloudflared https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64
+          chmod +x cloudflared
+          url=""
+          # Адрес каждый раз новый. С общих адресов дата-центров (серверы GitHub)
+          # Cloudflare ограничивает число запросов, поэтому паузы между попытками.
+          for attempt in 1 2 3 4 5 6; do
+            echo "::group::Cloudflare — попытка $attempt"
+            if wait_tunnel "tunnel-$attempt.log" 'https://[a-z0-9]+(-[a-z0-9]+)+\.trycloudflare\.com' \
+                 ./cloudflared tunnel --url http://localhost:8080; then
               echo "Адрес туннеля: $url"
-            else
-              echo "Адрес не получен. Лог cloudflared:"
-              cat "tunnel-$attempt.log"
+              echo "::endgroup::"
+              break
             fi
+            echo "Адрес не получен. Ответ cloudflared:"
+            cat "tunnel-$attempt.log"
             echo "::endgroup::"
-            [ -n "$url" ] && break
-            kill "$tunnel_pid" 2>/dev/null || true
-            sleep 3
+            case $attempt in 1) sleep 5 ;; 2) sleep 15 ;; *) sleep 30 ;; esac
           done
-          [ -n "$url" ] || { echo "::error::Cloudflare не выдал адрес туннеля за 3 попытки"; exit 1; }
+          if [ -n "$url" ]; then
+            TUNNEL="Cloudflare"
+          else
+            why "tunnel-6.log" cloudflared
+            # ---------- Запасной: Pinggy (без аккаунта, живёт 60 минут) ----------
+            url=""
+            for attempt in 1 2; do
+              echo "::group::Pinggy — попытка $attempt"
+              if wait_tunnel "pinggy-$attempt.log" 'https://[A-Za-z0-9.-]+\.pinggy\.link' \
+                   ssh -T -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+                       -o ServerAliveInterval=30 -p 443 -R0:localhost:8080 a.pinggy.io; then
+                echo "Адрес туннеля: $url"
+                echo "::endgroup::"
+                break
+              fi
+              echo "Адрес не получен. Ответ Pinggy:"
+              cat "pinggy-$attempt.log"
+              echo "::endgroup::"
+              sleep 5
+            done
+            if [ -n "$url" ]; then
+              TUNNEL="Pinggy"
+              # Бесплатный туннель Pinggy закрывается через 60 минут
+              if [ "$MINUTES" -gt 55 ]; then
+                echo "MINUTES=55" >> "$GITHUB_ENV"
+                echo "NOTE=Туннель Pinggy: сайт держится не дольше 55 минут. Если открывается страница-приветствие Pinggy, нажмите Continue." >> "$GITHUB_ENV"
+              fi
+            else
+              why "pinggy-2.log" Pinggy
+              echo "::error title=Туннель::Ни Cloudflare, ни Pinggy не выдали публичный адрес"
+              exit 1
+            fi
+          fi
           # С этого адреса приложение собирает ссылки в письмах (app.base-url)
           echo "APP_BASE_URL=$url" >> "$GITHUB_ENV"
+          echo "TUNNEL=$TUNNEL" >> "$GITHUB_ENV"
 
       - name: Приложение
         run: docker compose up -d --build app
@@ -111,6 +162,9 @@ jobs:
             echo "## Демо-сайт поднят"
             echo ""
             echo "**Адрес:** $APP_BASE_URL"
+            echo ""
+            echo "Туннель: $TUNNEL."
+            if [ -n "${NOTE:-}" ]; then echo "$NOTE"; fi
             echo ""
             echo "Сайт живёт $MINUTES минут, затем задача завершится. Остановить раньше — кнопка **Cancel workflow**."
             echo ""
@@ -142,6 +196,6 @@ jobs:
         run: |
           docker compose ps
           docker compose logs --tail 100 db app
-          for f in tunnel-*.log; do
+          for f in tunnel-*.log pinggy-*.log; do
             [ -f "$f" ] && echo "--- $f" && cat "$f"
           done

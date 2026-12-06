@@ -80,7 +80,8 @@ Docker / Docker Compose.
 В репозитории есть workflow «Демо-сайт» (`.github/workflows/demo.yml`): он
 запускает базу и приложение в Docker и открывает приложение в интернет через
 туннель cloudflared — тот же способ, что `start-public.bat` в ветке
-`feature/public-tunnel`.
+`feature/public-tunnel`. Если Cloudflare не выдаёт адрес, включается запасной
+туннель Pinggy — тогда сайт живёт не дольше 55 минут.
 
 1. Открыть вкладку **Actions** → слева «Демо-сайт» → **Run workflow**.
 2. Указать, сколько минут держать сайт (от 15 до 180), и нажать **Run workflow**.

@@ -54,12 +54,12 @@
 
 | Что | Файл:строка | Ориентир (Ctrl+F) | Как показать |
 |---|---|---|---|
-| История и ветки | — | — | в терминале: `git log --oneline` (на 06.12.2026 — 44 коммита), `git branch -a` (две локальные ветки и `origin/master`), `git remote -v` (адрес `origin`), `git status` («up to date with origin/master»); сам репозиторий — открыть в браузере |
+| История и ветки | — | — | в терминале: `git log --oneline` (на 06.12.2026 — 45 коммитов), `git branch -a` (две локальные ветки и `origin/master`), `git remote -v` (адрес `origin`), `git status` («up to date with origin/master»); сам репозиторий — открыть в браузере |
 | Секреты вне git | `.gitignore:39` | `.env` | файл `.env` лежит в папке проекта, но `git status` его не показывает |
 | Результаты сборки вне git | `.gitignore:43` | `/logs/` | рядом — `/dist/` и `/.tools/` (строки 45–46) |
 | Окончания строк | `.gitattributes:1` | `/mvnw text eol=lf` | у скрипта-обёртки всегда LF |
 | Фиксированная версия Maven | `.mvn/wrapper/maven-wrapper.properties:3` | `distributionUrl=` | Maven скачивается сам, установка не нужна |
-| Автоматизация на GitHub | `.github/workflows/demo.yml:12` | `workflow_dispatch:` | на GitHub: вкладка Actions → «Демо-сайт» — workflow запускается только кнопкой Run workflow |
+| Автоматизация на GitHub | `.github/workflows/demo.yml:13` | `workflow_dispatch:` | на GitHub: вкладка Actions → «Демо-сайт» — workflow запускается только кнопкой Run workflow |
 
 ## 2. Принципы ООП и паттерны проектирования ✅
 
@@ -387,14 +387,15 @@ JSON и SOAP в проекте нет — показывать нечего.
 | Установщик: модули JRE | `build-installer.ps1:81` | `jdk.xml.dom,jdk.crypto.ec` | какие модули Java войдут в установщик |
 | Установщик: exe | `build-installer.ps1:99` | `--type exe` | шаг 2 — `jpackage` собирает установщик |
 | Версия без установки | `build-installer.ps1:104` | `--type app-image` | ключ `-Portable` |
-| Запуск вручную | `.github/workflows/demo.yml:12` | `workflow_dispatch:` | workflow запускается только кнопкой Run workflow |
-| База на сервере | `.github/workflows/demo.yml:54` | `run: docker compose up -d db` | тот же compose, что и на компьютере |
-| Скачивание туннеля | `.github/workflows/demo.yml:58` | `curl -fsSL -o cloudflared` | cloudflared берётся из официального репозитория Cloudflare |
-| Туннель | `.github/workflows/demo.yml:65` | `nohup ./cloudflared tunnel --url http://localhost:8080` | публичный адрес появляется в логе туннеля |
-| Ссылки в письмах | `.github/workflows/demo.yml:86` | `echo "APP_BASE_URL=$url" >> "$GITHUB_ENV"` | адрес туннеля передаётся в приложение — это `app.base-url` |
-| Приложение | `.github/workflows/demo.yml:89` | `run: docker compose up -d --build app` | образ собирается на сервере GitHub |
-| Сводка с адресом | `.github/workflows/demo.yml:124` | `} >> "$GITHUB_STEP_SUMMARY"` | адрес сайта — на вкладке Summary запуска |
-| Удержание | `.github/workflows/demo.yml:130` | `MINUTES * 60` | сайт держится указанное число минут |
+| Запуск вручную | `.github/workflows/demo.yml:13` | `workflow_dispatch:` | workflow запускается только кнопкой Run workflow |
+| База на сервере | `.github/workflows/demo.yml:55` | `run: docker compose up -d db` | тот же compose, что и на компьютере |
+| Скачивание туннеля | `.github/workflows/demo.yml:84` | `curl -fsSL -o cloudflared` | cloudflared берётся из официального репозитория Cloudflare |
+| Туннель | `.github/workflows/demo.yml:92` | `./cloudflared tunnel --url http://localhost:8080` | публичный адрес появляется в логе туннеля; до 6 попыток |
+| Запасной туннель | `.github/workflows/demo.yml:112` | `-R0:localhost:8080 a.pinggy.io` | если Cloudflare не выдал адрес — Pinggy (живёт 60 минут) |
+| Ссылки в письмах | `.github/workflows/demo.yml:136` | `echo "APP_BASE_URL=$url" >> "$GITHUB_ENV"` | адрес туннеля передаётся в приложение — это `app.base-url` |
+| Приложение | `.github/workflows/demo.yml:140` | `run: docker compose up -d --build app` | образ собирается на сервере GitHub |
+| Сводка с адресом | `.github/workflows/demo.yml:178` | `} >> "$GITHUB_STEP_SUMMARY"` | адрес сайта — на вкладке Summary запуска |
+| Удержание | `.github/workflows/demo.yml:184` | `MINUTES * 60` | сайт держится указанное число минут |
 
 После сборки появляются: `target/Coursework-0.0.1-SNAPSHOT.jar` (jar),
 `dist/installer/CarRent-0.0.1.exe` (установщик), `dist/app-image/CarRent/CarRent.exe` (версия без установки).
