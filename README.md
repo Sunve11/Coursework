@@ -39,6 +39,16 @@ docker compose up -d --build
    (значения можно переопределить переменными окружения `SPRING_DATASOURCE_URL`,
    `POSTGRES_USER`, `POSTGRES_PASSWORD`).
 
+## Установщик Windows
+
+```powershell
+.\build-installer.ps1
+```
+
+Скрипт собирает jar (Maven) и установщик `dist\installer\CarRent-<версия>.exe`
+со встроенной JRE (`jpackage`), ключ `-Portable` — версию без установки.
+Подробности — в [BUILD.md](BUILD.md), раздел 8.
+
 ## Демо-учётные записи
 
 | Логин | Пароль | Роль |

@@ -29,29 +29,45 @@ annotationProcessorPaths для Lombok.
 ### `docker-compose.yml`
 Оркестрация: `db` (postgres:18-alpine, healthcheck `pg_isready`, том `pgdata`
 на `/var/lib/postgresql` — схема 18+), `app` (сборка из Dockerfile, порт 8080,
-`TZ=Europe/Minsk`, env из `.env`), `pgadmin` (веб-доступ к БД, только
-localhost:5050). Приложение стартует после `service_healthy` БД.
+`TZ=Europe/Minsk`, env из `.env`; папка `./logs` проброшена в `/app/logs` —
+файловый лог приложения на хосте), `pgadmin` (веб-доступ к БД, только
+localhost:5050; сервер БД регистрируется из `pgadmin-servers.json`).
+Приложение стартует после `service_healthy` БД.
 > 💬 **Сказать на защите:** одна команда поднимает БД, приложение и pgAdmin; порядок старта гарантирует healthcheck, а секреты приходят из `.env`.
 
 ### `.env` / `.env.example`
 Секреты вне git (`.env` в `.gitignore`): пароль почты приложения, SMTP-хост/порт,
 адреса сайта (`APP_BASE_URL`, `PUBLIC_APP_BASE_URL`, `LAN_APP_BASE_URL`).
 ### `.dockerignore`
-Исключения из контекста сборки: `target/`, `.git/`, `.idea/` — быстрее сборка,
-меньше образ.
+Исключения из контекста сборки: `target/`, `.git/`, `.idea/`, `logs/`, `dist/`,
+`.tools/` — быстрее сборка, меньше образ.
 ### `.gitignore`
-`target/`, `.idea/`, `.env` (секреты!), HELP.md.
+`target/`, `.idea/`, `.env` (секреты!), HELP.md, а также результаты сборки:
+`logs/` (файловые логи), `dist/` (exe-установщик), `.tools/` (WiX).
+### `pgadmin-servers.json`
+Автоматическая регистрация сервера БД в pgAdmin (монтируется в контейнер
+как `/pgadmin4/servers.json`): хост `db`, база `carrental`.
+### `build-installer.ps1`
+Сборка установщика Windows: `mvnw package` (jar) → `jpackage` (exe со
+встроенной JRE); сам скачивает WiX Toolset в `.tools\wix`. Ключ `-Portable`
+дополнительно собирает версию, запускаемую без установки.
 ### `mvnw`, `mvnw.cmd`, `.mvn/wrapper/maven-wrapper.properties`
 Maven Wrapper: проект собирается фиксированной версией Maven без глобальной
 установки.
 ### `README.md`
-Обзор проекта: запуск в Docker и из IDE, демо-учётки, публичный доступ через
-туннель.
+Обзор проекта: запуск в Docker и из IDE, установщик Windows, демо-учётки,
+публичный доступ через туннель.
 ### `BUILD.md`
 Подробная инструкция сборки контейнеров: команды, переменные `.env`, сборка
-при переключении веток, типовые ошибки (занятый порт, миграция NOT NULL).
+при переключении веток, типовые ошибки (занятый порт, миграция NOT NULL),
+сборка jar и exe-установщика.
 ### `DEFENSE.md`
 Конспект защиты по темам: архитектура, слои, технологии, вопросы-ответы.
+### `IMPLEMENTATION.md`
+Карта «требование → файл»: где реализованы контроль версий, ООП, журналирование,
+сериализация, локализация, RegEx, развёртывание; отдельный раздел — подтверждение почты.
+В конце каждого раздела — «Где показать»: файл, строка, ориентир для поиска и живой шаг;
+в начале — маршрут показа.
 ### `start-public.bat`
 Запуск туннеля cloudflared для публичного доступа (ветка
 `feature/public-tunnel`).
@@ -136,8 +152,10 @@ flash-параметром.
 ### `AdminController.java`
 `/admin/users` — список, смена роли, удаление пользователя.
 ### `ExportController.java`
-Шесть эндпоинтов скачивания: `/export/my-rentals.xlsx|.docx` (своё),
-`/export/rentals.xlsx|.docx` (все аренды), `/export/full-report.xlsx|.docx`
+Семь эндпоинтов скачивания: `/export/my-rentals.xlsx|.docx` (своё),
+`/export/rentals.xlsx|.docx` (все аренды), `/export/rentals.ser` (резервная
+копия аренд в двоичном формате Java Serialization),
+`/export/full-report.xlsx|.docx`
 (полный отчёт). Отдаёт `byte[]` с `Content-Disposition: attachment` и
 соответствующим MIME-типом.
 > 💬 **Сказать на защите:** экспорт отдаётся как вложение HTTP-ответа — браузер сам показывает «сохранить файл».
@@ -157,6 +175,9 @@ flash-параметром.
 
 Тексты ошибок — ключи локализации (`{car.plate.pattern}`), т.е. валидация
 двуязычная. Контроллеры проверяют `@Valid` + `BindingResult`.
+Отдельно `RentalSnapshot` — не форма, а снимок аренды для двоичной
+сериализации: `implements Serializable`, `serialVersionUID`, статические
+`toBytes` (`ObjectOutputStream`) и `fromBytes` (`ObjectInputStream`).
 > 💬 **Сказать на защите:** валидация декларативная — аннотации на полях; RegEx применяется к госномеру и телефону; сообщения берутся из словарей RU/EN.
 
 ---
@@ -257,6 +278,7 @@ UUID-токен 24 ч, ссылка `APP_BASE_URL/verify?token=…`, актив�
 ### `ExportService.java`
 Apache POI: `XSSFWorkbook` (Excel, 1–3 листа) и `XWPFDocument` (Word:
 заголовок + таблицы). Три отчёта: свой, все аренды, полный (админ).
+Плюс `rentalsBinary` — резервная копия аренд в файл `.ser` (Java Serialization).
 > 💬 **Сказать на защите:** XLSX/DOCX — это ZIP с XML внутри; POI формирует их из данных предметной области — это управляемая сериализация.
 
 ---
@@ -277,9 +299,10 @@ Apache POI: `XSSFWorkbook` (Excel, 1–3 листа) и `XWPFDocument` (Word:
 `open-in-view=true` (ленивые связи в шаблонах); SMTP через переменные;
 `app.base-url` для писем; `spring.messages.fallback-to-system-locale=false`
 (иначе в Docker русский текст подменялся английским — системная локаль
-контейнера en).
+контейнера en); `logging.file.name=logs/app.log` — файловый лог с ротацией
+(в Docker папка `logs` проброшена на хост).
 ### `messages.properties` / `messages_en.properties` / `messages_ru.properties`
-~150 ключей: навигация, статусы, формы, ошибки валидации и бизнес-правил.
+249 ключей: навигация, статусы, формы, ошибки валидации и бизнес-правил.
 Базовый файл — русский.
 ### `static/css/style.css`
 Поверх Bootstrap: hero-блок, размеры фото машин и слайдов карусели.
@@ -321,18 +344,24 @@ Apache POI: `XSSFWorkbook` (Excel, 1–3 листа) и `XWPFDocument` (Word:
 запрет завершения PENDING.
 ### `CourseworkApplicationTests.java`
 Smoke-тест: контекст целиком поднимается на H2 (профиль `test`).
+### `dto/RentalSnapshotTest.java`, `service/ExportServiceBinaryTest.java`
+Двоичная сериализация: круговая проверка (запись через `ObjectOutputStream`
+→ чтение через `ObjectInputStream` → данные совпали) и преобразование
+сущностей в снимки. Без Spring и БД.
 ### `resources/application-test.properties`
 Профиль test: H2 в памяти, `create-drop` — PostgreSQL для тестов не нужен.
+Лог тестов пишется отдельно (`target/test.log`), не в `logs/app.log` приложения.
 > 💬 **Сказать на защите:** бизнес-логика покрыта изолированными юнит-тестами (миллисекунды, без БД), плюс smoke-тест сборки всех бинов.
 
 ---
 
 ## 14. Статистика проекта
 
-- Java-классов: **35** (1 вход, 6 конфигураций, 8 контроллеров, 6 DTO, 3
+- Java-классов: **48** (1 вход, 6 конфигураций, 8 контроллеров, 7 DTO, 3
   исключения, 11 сущностей, 5 репозиториев, 6 сервисов, 1 утилита);
-- шаблонов Thymeleaf: **15**; словарей локализации: **3** (~160 ключей);
-- тестов: **7** (6 юнит + 1 контекст);
-- Docker: **2** файла (Dockerfile, compose) + `.env`.
+- шаблонов Thymeleaf: **15**; словарей локализации: **3** (249 ключей);
+- тестов: **9** (8 юнит + 1 контекст);
+- Docker: **2** файла (Dockerfile, compose) + `.env`; установщик Windows:
+  `build-installer.ps1` (jpackage).
 
 Развернуть описание любого файла подробнее — скажите, какой.
