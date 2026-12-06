@@ -64,7 +64,9 @@
                         <span th:text="#{profile.stats.spent}">Потрачено</span>
                         <b th:text="'$' + ${#numbers.formatDecimal(spentTotal, 1, 0)}">$0</b>
                     </div>
-                    <a th:href="@{/my-rentals}" class="btn btn-sm btn-outline-primary mt-3"
+                    <!-- «Мои аренды»: показывается только клиенту -->
+                    <a th:if="${user.role.name() == 'CLIENT'}"
+                       th:href="@{/my-rentals}" class="btn btn-sm btn-outline-primary mt-3"
                        th:text="#{myrentals.title}">Мои аренды</a>
                 </div>
             </div>

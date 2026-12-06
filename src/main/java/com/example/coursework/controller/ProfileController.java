@@ -23,8 +23,8 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Личный кабинет клиента: профиль, смена email и пароля, статистика аренд.
- * Доступ только роли CLIENT (SecurityConfig: /profile/**).
+ * Личный кабинет: профиль, статистика аренд, смена email, пароля и телефона.
+ * Доступен всем трём ролям (SecurityConfig: /profile/**).
  */
 @Controller
 @RequiredArgsConstructor
