@@ -12,6 +12,9 @@
                th:text="#{export.excel}">Экспорт в Excel</a>
             <a class="btn btn-outline-secondary" th:href="@{/export/rentals.docx}"
                th:text="#{export.word}">Экспорт в Word</a>
+            <!-- Двоичная сериализация: резервная копия аренд в файле .ser -->
+            <a class="btn btn-outline-secondary" th:href="@{/export/rentals.ser}"
+               th:text="#{export.binary}">Резервная копия (.ser)</a>
         </div>
     </div>
 

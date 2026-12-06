@@ -1,5 +1,6 @@
 package com.example.coursework.service;
 
+import com.example.coursework.dto.RentalSnapshot;
 import com.example.coursework.model.Car;
 import com.example.coursework.model.Rental;
 import com.example.coursework.model.User;
@@ -28,9 +29,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Экспорт отчётов в Excel (XLSX) и Word (DOCX) через Apache POI.
+ * Экспорт отчётов в Excel (XLSX) и Word (DOCX) через Apache POI,
+ * а также резервная копия аренд в двоичном формате (Java Serialization).
  *  - история аренд клиента (личный кабинет / «Мои аренды»);
- *  - все аренды (менеджер);
+ *  - все аренды (менеджер), в том числе файл .ser;
  *  - полный отчёт администратора: пользователи + автопарк + аренды.
  * Методы возвращают байты файла — контроллер отдаёт их как вложение.
  */
@@ -70,6 +72,15 @@ public class ExportService {
             rows.add(rentalRow(rent, withClient));
         }
         return excel("Аренды", withClient ? RENTAL_HEADER_FULL : RENTAL_HEADER_SELF, rows);
+    }
+
+    /** Резервная копия аренд в двоичном формате Java Serialization (файл .ser). */
+    public byte[] rentalsBinary(List<Rental> rentals) throws IOException {
+        List<RentalSnapshot> snapshots = new ArrayList<>();
+        for (Rental rent : rentals) {
+            snapshots.add(snapshot(rent));
+        }
+        return RentalSnapshot.toBytes(snapshots);
     }
 
     /** Полный отчёт администратора: три листа — пользователи, автопарк, аренды. */
@@ -240,6 +251,22 @@ public class ExportService {
         values.add(rent.getTotalPrice().toPlainString());
         values.add(rent.getStatus().name());
         return values.toArray(new String[0]);
+    }
+
+    /** Снимок аренды для двоичной сериализации: данные без форматирования. */
+    private RentalSnapshot snapshot(Rental rent) {
+        Car car = rent.getCar();
+        return RentalSnapshot.builder()
+                .id(rent.getId())
+                .client(rent.getClient().getUsername())
+                .brand(car.getBrand())
+                .model(car.getModel())
+                .licensePlate(car.getLicensePlate())
+                .startDate(rent.getStartDate())
+                .endDate(rent.getEndDate())
+                .totalPrice(rent.getTotalPrice())
+                .status(rent.getStatus())
+                .build();
     }
 
     private String carTitle(Car car) {

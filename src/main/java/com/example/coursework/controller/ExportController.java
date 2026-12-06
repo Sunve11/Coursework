@@ -17,6 +17,7 @@ import java.io.IOException;
  * Выгрузка отчётов в Excel (XLSX) и Word (DOCX):
  *  - /export/my-rentals.* — история аренд текущего клиента;
  *  - /export/rentals.*    — все аренды (менеджер, админ);
+ *  - /export/rentals.ser  — резервная копия аренд в двоичном формате (Java Serialization);
  *  - /export/full-report.* — полный отчёт: пользователи, автопарк, аренды (админ).
  * Доступ разграничен в SecurityConfig.
  */
@@ -54,6 +55,12 @@ public class ExportController {
                 "all-rentals.docx");
     }
 
+    /** Резервная копия всех аренд в двоичном формате Java Serialization. */
+    @GetMapping("/export/rentals.ser")
+    public ResponseEntity<byte[]> allRentalsBinary() throws IOException {
+        return file(exportService.rentalsBinary(exportService.allRentals()), "rentals.ser");
+    }
+
     @GetMapping("/export/full-report.xlsx")
     public ResponseEntity<byte[]> fullReportExcel() throws IOException {
         return file(exportService.fullReportExcel(), "full-report.xlsx");
@@ -66,10 +73,13 @@ public class ExportController {
 
     /** Файл как вложение для скачивания (Content-Disposition: attachment). */
     private ResponseEntity<byte[]> file(byte[] content, String filename) {
-        boolean word = filename.endsWith(".docx");
+        // .ser — двоичная сериализация Java: тип «произвольный поток байтов»
+        MediaType type = filename.endsWith(".docx") ? MediaType.parseMediaType(DOCX)
+                : filename.endsWith(".ser") ? MediaType.APPLICATION_OCTET_STREAM
+                : MediaType.parseMediaType(XLSX);
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
-                .contentType(MediaType.parseMediaType(word ? DOCX : XLSX))
+                .contentType(type)
                 .body(content);
     }
 }
