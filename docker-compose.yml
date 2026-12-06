@@ -12,8 +12,11 @@ services:
       POSTGRES_PASSWORD: 277353
     ports:
       # Доступ к БД для настольных инструментов (DBeaver, IntelliJ IDEA).
-      # Хост-порт 5433: 5432 занята старым контейнером my-postgres
-      - "127.0.0.1:5433:5432"
+      # Стандартный порт 5432 совпадает с адресом по умолчанию
+      # в application.properties (jdbc:postgresql://localhost:5432/carrental),
+      # поэтому проект, запущенный из IDE, подключается к контейнеру без настройки.
+      # Если 5432 на компьютере занята — смените хост-порт здесь и в IDE.
+      - "127.0.0.1:5432:5432"
     volumes:
       # Данные переживают пересоздание контейнера
       # (для PostgreSQL 18+ том монтируется на /var/lib/postgresql)
@@ -34,6 +37,10 @@ services:
       # Логин на http://localhost:5050
       PGADMIN_DEFAULT_EMAIL: admin@carrent.com
       PGADMIN_DEFAULT_PASSWORD: 277353
+    volumes:
+      # Автоматическая регистрация сервера БД при старте pgAdmin:
+      # в дереве сразу появляется "CarRent" с сохранённым паролем
+      - ./pgadmin-servers.json:/pgadmin4/servers.json:ro
     ports:
       # Привязка только к localhost: pgAdmin не должен быть доступен по Wi-Fi
       - "127.0.0.1:5050:80"
@@ -65,6 +72,10 @@ services:
       APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8080}
     ports:
       - "8080:8080"                   # http://localhost:8080
+    volumes:
+      # Файловые логи приложения (logging.file.name): папка logs в корне
+      # проекта, файл переживает пересоздание контейнера
+      - ./logs:/app/logs
     restart: unless-stopped
 
 volumes:

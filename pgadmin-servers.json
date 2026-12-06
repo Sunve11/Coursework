@@ -1,0 +1,15 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "CarRent",
+      "Group": "Servers",
+      "Host": "db",
+      "Port": 5432,
+      "MaintenanceDB": "carrental",
+      "Username": "postgres",
+      "Password": "277353",
+      "SSLMode": "prefer",
+      "Comment": "База приложения CarRent (контейнер carrental-db). Пароль совпадает с POSTGRES_PASSWORD в docker-compose.yml."
+    }
+  }
+}

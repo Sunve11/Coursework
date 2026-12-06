@@ -5,3 +5,6 @@ target/
 *.log
 *.iml
 HELP.md
+logs/
+dist/
+.tools/
