@@ -73,3 +73,25 @@ PostgreSQL не требуется.
 Java 21, Spring Boot 4.1 (Web MVC, Data JPA, Security, Validation),
 Thymeleaf + Bootstrap 5, PostgreSQL, Lombok, Spring Boot DevTools,
 Docker / Docker Compose.
+
+## Демонстрация на сервере GitHub
+
+Проект можно на время поднять на сервере GitHub — компьютер при этом не нужен.
+В репозитории есть workflow «Демо-сайт» (`.github/workflows/demo.yml`): он
+запускает базу и приложение в Docker и открывает приложение в интернет через
+туннель cloudflared — тот же способ, что `start-public.bat` в ветке
+`feature/public-tunnel`.
+
+1. Открыть вкладку **Actions** → слева «Демо-сайт» → **Run workflow**.
+2. Указать, сколько минут держать сайт (от 15 до 180), и нажать **Run workflow**.
+3. Через 5–6 минут (собирается образ) открыть запуск — на вкладке **Summary**
+   будет публичный адрес вида `https://…trycloudflare.com`.
+
+Логины создаёт инициализатор: `admin` / `admin123`, `manager` / `manager123`,
+`client` / `client123`. База и адрес каждый раз новые. Сайт живёт указанное
+время; остановить раньше — кнопка **Cancel workflow**.
+
+Письма подтверждения на демо-сайте работают, только если в секретах репозитория
+заданы `MAIL_USERNAME` и `MAIL_PASSWORD`; без них регистрация проходит без
+письма. Это временный показ, а не хостинг: одна задача GitHub живёт не дольше
+6 часов.

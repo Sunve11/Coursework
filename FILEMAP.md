@@ -37,7 +37,7 @@ localhost:5050; сервер БД регистрируется из `pgadmin-ser
 
 ### `.env` / `.env.example`
 Секреты вне git (`.env` в `.gitignore`): пароль почты приложения, SMTP-хост/порт,
-адреса сайта (`APP_BASE_URL`, `PUBLIC_APP_BASE_URL`, `LAN_APP_BASE_URL`).
+адрес сайта (`APP_BASE_URL` — откуда ссылки в письмах).
 ### `.dockerignore`
 Исключения из контекста сборки: `target/`, `.git/`, `.idea/`, `logs/`, `dist/`,
 `.tools/` — быстрее сборка, меньше образ.
@@ -51,12 +51,16 @@ localhost:5050; сервер БД регистрируется из `pgadmin-ser
 Сборка установщика Windows: `mvnw package` (jar) → `jpackage` (exe со
 встроенной JRE); сам скачивает WiX Toolset в `.tools\wix`. Ключ `-Portable`
 дополнительно собирает версию, запускаемую без установки.
+### `.github/workflows/demo.yml`
+GitHub Actions: демонстрационный запуск на сервере GitHub. По кнопке Run workflow
+поднимаются база и приложение (тот же `docker-compose.yml`), а туннель cloudflared
+открывает сайт по адресу `https://…trycloudflare.com` на 15–180 минут.
 ### `mvnw`, `mvnw.cmd`, `.mvn/wrapper/maven-wrapper.properties`
 Maven Wrapper: проект собирается фиксированной версией Maven без глобальной
 установки.
 ### `README.md`
 Обзор проекта: запуск в Docker и из IDE, установщик Windows, демо-учётки,
-публичный доступ через туннель.
+демонстрация на сервере GitHub через туннель cloudflared.
 ### `BUILD.md`
 Подробная инструкция сборки контейнеров: команды, переменные `.env`, сборка
 при переключении веток, типовые ошибки (занятый порт, миграция NOT NULL),
@@ -70,7 +74,8 @@ Maven Wrapper: проект собирается фиксированной ве
 в начале — маршрут показа.
 ### `start-public.bat`
 Запуск туннеля cloudflared для публичного доступа (ветка
-`feature/public-tunnel`).
+`feature/public-tunnel`). На `master` тот же способ оформлен как workflow
+GitHub Actions (`.github/workflows/demo.yml`).
 ### `HELP.md`
 Служебный файл Spring Initializr, игнорируется git.
 
@@ -363,5 +368,7 @@ Smoke-тест: контекст целиком поднимается на H2 (
 - тестов: **9** (8 юнит + 1 контекст);
 - Docker: **2** файла (Dockerfile, compose) + `.env`; установщик Windows:
   `build-installer.ps1` (jpackage).
+- GitHub Actions: **1** workflow (`.github/workflows/demo.yml`) — демо-сайт
+  на сервере GitHub.
 
 Развернуть описание любого файла подробнее — скажите, какой.

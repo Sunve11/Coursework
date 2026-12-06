@@ -29,6 +29,7 @@
 9. **IDE:** `pom.xml`, папка `src/main/resources`, файлы документации (разделы 3–5).
 10. **Браузер:** регистрация нового клиента → письмо → ссылка → вход (в конце документа).
 11. **Терминал:** `.\mvnw.cmd test` — 9 тестов; `.\build-installer.ps1` — jar и `CarRent-0.0.1.exe` (раздел 10).
+12. **GitHub (по желанию):** Actions → «Демо-сайт» → Run workflow → через 5–6 минут на вкладке Summary публичный адрес сайта (раздел 10).
 
 Демо-аккаунты — `admin`, `manager`, `client`. В текущей рабочей базе у всех трёх пароль `1234`;
 в свежесозданной базе инициализатор задаёт `admin123`, `manager123`, `client123` —
@@ -45,6 +46,7 @@
 | История коммитов | `git log` | Осмысленные сообщения на русском: «Экспорт в Excel и Word (Apache POI)…», «Юнит-тесты бизнес-логики аренды…» — по коммиту видно, что изменилось |
 | Сборка без установленного Maven | `mvnw`, `mvnw.cmd`, `.mvn/wrapper/maven-wrapper.properties` | Maven Wrapper фиксирует версию сборщика для любого компьютера |
 | Удалённый репозиторий | `origin` — адрес показывает `git remote -v` | ветка `master` отправлена на сервер командой `git push -u origin master`; после этого `git status` пишет «up to date with origin/master» |
+| GitHub Actions | `.github/workflows/demo.yml` | автоматизация на сервере GitHub: workflow «Демо-сайт» запускается вручную и поднимает проект на время показа (подробно — раздел 10) |
 
 > 💬 Стратегия разработки: небольшие атомарные коммиты по одному направлению, документы — отдельными коммитами, экспериментальные возможности — в ветке `feature/*`, после проверки — в `master`.
 
@@ -52,11 +54,12 @@
 
 | Что | Файл:строка | Ориентир (Ctrl+F) | Как показать |
 |---|---|---|---|
-| История и ветки | — | — | в терминале: `git log --oneline` (на 06.12.2026 — 42 коммита), `git branch -a` (две локальные ветки и `origin/master`), `git remote -v` (адрес `origin`), `git status` («up to date with origin/master»); сам репозиторий — открыть в браузере |
+| История и ветки | — | — | в терминале: `git log --oneline` (на 06.12.2026 — 44 коммита), `git branch -a` (две локальные ветки и `origin/master`), `git remote -v` (адрес `origin`), `git status` («up to date with origin/master»); сам репозиторий — открыть в браузере |
 | Секреты вне git | `.gitignore:39` | `.env` | файл `.env` лежит в папке проекта, но `git status` его не показывает |
 | Результаты сборки вне git | `.gitignore:43` | `/logs/` | рядом — `/dist/` и `/.tools/` (строки 45–46) |
 | Окончания строк | `.gitattributes:1` | `/mvnw text eol=lf` | у скрипта-обёртки всегда LF |
 | Фиксированная версия Maven | `.mvn/wrapper/maven-wrapper.properties:3` | `distributionUrl=` | Maven скачивается сам, установка не нужна |
+| Автоматизация на GitHub | `.github/workflows/demo.yml:12` | `workflow_dispatch:` | на GitHub: вкладка Actions → «Демо-сайт» — workflow запускается только кнопкой Run workflow |
 
 ## 2. Принципы ООП и паттерны проектирования ✅
 
@@ -120,7 +123,7 @@
 
 | Документ | Содержание |
 |---|---|
-| `README.md` | обзор проекта, запуск в Docker, демо-учётки, тесты |
+| `README.md` | обзор проекта, запуск в Docker, демо-учётки, тесты, демонстрация на сервере GitHub |
 | `BUILD.md` | пошаговая сборка/запуск, переменные `.env`, типичные проблемы |
 | `FILEMAP.md` | пофайловый справочник проекта |
 | `DEFENSE.md` | конспект для защиты: архитектура, технологии, сценарии |
@@ -358,7 +361,8 @@ JSON и SOAP в проекте нет — показывать нечего.
 | Готовый jar | `target/Coursework-0.0.1-SNAPSHOT.jar` (после `mvnw package`) | исполняемый: `java -jar`, нужна Java 21+ |
 | Установщик exe | `dist\installer\CarRent-0.0.1.exe` | `build-installer.ps1`: `jpackage --type exe` — приложение и урезанная JRE (jlink) в одном файле, ярлыки в «Пуске» и на рабочем столе |
 | Версия без установки | `dist\app-image\CarRent\CarRent.exe` | `.\build-installer.ps1 -Portable`: запускается без установки и без прав администратора |
-| ⚠️ Ограничения | exe и Docker | Установщик ставится с правами администратора; приложению в любом варианте нужна доступная PostgreSQL с базой `carrental` и свободный порт 8080 |
+| Запуск на сервере GitHub | `.github/workflows/demo.yml` (GitHub Actions) | по кнопке: на сервере GitHub поднимаются база и приложение (тот же compose), туннель cloudflared открывает сайт по адресу `https://…trycloudflare.com` на 15–180 минут; база каждый раз новая |
+| ⚠️ Ограничения | exe, Docker и демо на GitHub | Установщик ставится с правами администратора; приложению в любом варианте нужна доступная PostgreSQL с базой `carrental` и свободный порт 8080; демо на сервере GitHub — временный показ, а не хостинг: одна задача живёт не дольше 6 часов |
 
 **Где показать**
 
@@ -383,12 +387,21 @@ JSON и SOAP в проекте нет — показывать нечего.
 | Установщик: модули JRE | `build-installer.ps1:81` | `jdk.xml.dom,jdk.crypto.ec` | какие модули Java войдут в установщик |
 | Установщик: exe | `build-installer.ps1:99` | `--type exe` | шаг 2 — `jpackage` собирает установщик |
 | Версия без установки | `build-installer.ps1:104` | `--type app-image` | ключ `-Portable` |
+| Запуск вручную | `.github/workflows/demo.yml:12` | `workflow_dispatch:` | workflow запускается только кнопкой Run workflow |
+| База на сервере | `.github/workflows/demo.yml:54` | `run: docker compose up -d db` | тот же compose, что и на компьютере |
+| Скачивание туннеля | `.github/workflows/demo.yml:58` | `curl -fsSL -o cloudflared` | cloudflared берётся из официального репозитория Cloudflare |
+| Туннель | `.github/workflows/demo.yml:65` | `nohup ./cloudflared tunnel --url http://localhost:8080` | публичный адрес появляется в логе туннеля |
+| Ссылки в письмах | `.github/workflows/demo.yml:86` | `echo "APP_BASE_URL=$url" >> "$GITHUB_ENV"` | адрес туннеля передаётся в приложение — это `app.base-url` |
+| Приложение | `.github/workflows/demo.yml:89` | `run: docker compose up -d --build app` | образ собирается на сервере GitHub |
+| Сводка с адресом | `.github/workflows/demo.yml:124` | `} >> "$GITHUB_STEP_SUMMARY"` | адрес сайта — на вкладке Summary запуска |
+| Удержание | `.github/workflows/demo.yml:130` | `MINUTES * 60` | сайт держится указанное число минут |
 
 После сборки появляются: `target/Coursework-0.0.1-SNAPSHOT.jar` (jar),
 `dist/installer/CarRent-0.0.1.exe` (установщик), `dist/app-image/CarRent/CarRent.exe` (версия без установки).
 
 Живой шаг: `docker compose up -d --build` → в Docker Desktop проект `coursework` с тремя контейнерами;
 `docker compose logs -f app`; `.\mvnw.cmd package` — собрать jar; `.\build-installer.ps1` — собрать установщик.
+На сервере GitHub: Actions → «Демо-сайт» → Run workflow → публичный адрес на вкладке Summary.
 
 ---
 
